@@ -1,0 +1,2587 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CRM PJ | Controle de Prospecção e Visitas - Uniodonto PB</title>
+
+  <!-- Google Fonts: Georama -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Georama:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Tailwind Config com paleta institucional Uniodonto PB -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Georama', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            uni: {
+              primary: '#550039',
+              accent: '#A60069',
+              hover: '#6f1c55',
+              pink: '#FF9FAD',
+              lime: '#E1FF7B',
+              bg: '#f7f4f6',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      --uni-primary: #550039;
+      --uni-accent: #A60069;
+      --uni-hover: #6f1c55;
+      --uni-pink: #FF9FAD;
+      --uni-lime: #E1FF7B;
+      --uni-bg: #f7f4f6;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Georama', system-ui, sans-serif;
+      background-color: var(--uni-bg);
+      color: #1f161d;
+    }
+
+    /* Scrollbar sutil */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #efe9ed;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #b88ea9;
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #6f1c55;
+    }
+
+    /* Transições suaves de aba */
+    .tab-panel {
+      display: none;
+      animation: fadeIn 0.2s ease-out;
+    }
+    .tab-panel.active {
+      display: block;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Destaque no calendário */
+    .cal-day-milestone {
+      border: 2px solid #6f1c55 !important;
+      background-color: #fdf6fa !important;
+    }
+    .cal-day-major {
+      border: 2.5px solid #550039 !important;
+      background: linear-gradient(180deg, #fff5f8 0%, #f7e6ef 100%) !important;
+    }
+
+    /* Toast */
+    #toast-container {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+    .toast-item {
+      pointer-events: auto;
+      animation: slideUp 0.25s ease-out;
+    }
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Impressão A4 alto contraste preto e branco */
+    @media print {
+      @page {
+        size: A4 portrait;
+        margin: 12mm;
+      }
+
+      body {
+        background: #ffffff !important;
+        color: #000000 !important;
+        font-size: 10pt !important;
+        line-height: 1.35 !important;
+      }
+
+      /* Oculta navegação, botões, formulários e modais */
+      .no-print,
+      #sidebar,
+      #mobile-header,
+      #toast-container,
+      #modal-overlay,
+      #arch-modal-overlay {
+        display: none !important;
+      }
+
+      #main-wrapper {
+        margin-left: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+      }
+
+      /* Força exibição apenas da aba Dashboard/Relatório */
+      .tab-panel {
+        display: none !important;
+      }
+      #tab-dashboard {
+        display: block !important;
+      }
+
+      /* Cabeçalho exclusivo de impressão */
+      .print-header {
+        display: block !important;
+        border-bottom: 2px solid #000 !important;
+        padding-bottom: 8px !important;
+        margin-bottom: 14px !important;
+      }
+
+      /* Estilo P&B alto contraste */
+      .print-card,
+      .bg-white,
+      .kpi-card {
+        background: #ffffff !important;
+        color: #000000 !important;
+        border: 1px solid #000000 !important;
+        box-shadow: none !important;
+        border-radius: 4px !important;
+      }
+
+      .print-card * {
+        color: #000000 !important;
+      }
+
+      .kpi-highlight {
+        background: #ffffff !important;
+        border: 2px solid #000000 !important;
+      }
+
+      .funnel-bar-fill {
+        background: #000000 !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+      }
+      th, td {
+        border: 1px solid #000000 !important;
+        padding: 5px 7px !important;
+        color: #000000 !important;
+        background: #ffffff !important;
+      }
+      th {
+        font-weight: 700 !important;
+        background: #eaeaea !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+
+      .avoid-break {
+        break-inside: avoid;
+        page-break-inside: avoid;
+      }
+    }
+
+    .print-header {
+      display: none;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row">
+
+  <!-- ========================================================= -->
+  <!-- TOPBAR MOBILE                                             -->
+  <!-- ========================================================= -->
+  <header id="mobile-header" class="no-print lg:hidden sticky top-0 z-40 bg-uni-primary text-white px-4 py-3 flex items-center justify-between shadow-md">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-uni-lime text-uni-primary font-extrabold flex items-center justify-center text-sm shadow">
+        UP
+      </div>
+      <div>
+        <h1 class="text-sm font-bold leading-tight tracking-wide">CRM PJ • Uniodonto PB</h1>
+        <p class="text-[11px] text-uni-pink">Prospecção & Visitas</p>
+      </div>
+    </div>
+    <button id="btn-mobile-menu" class="p-2 rounded-lg bg-uni-hover hover:bg-uni-accent transition" aria-label="Abrir menu">
+      <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/>
+      </svg>
+    </button>
+  </header>
+
+  <!-- BACKDROP MOBILE -->
+  <div id="sidebar-backdrop" class="no-print fixed inset-0 bg-black/40 z-40 hidden lg:hidden"></div>
+
+  <!-- ========================================================= -->
+  <!-- SIDEBAR INSTITUCIONAL                                     -->
+  <!-- ========================================================= -->
+  <aside id="sidebar" class="no-print fixed lg:sticky top-0 left-0 z-50 h-screen w-72 bg-uni-primary text-white flex flex-col justify-between shadow-xl transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+    <div>
+      <!-- Logo / Título -->
+      <div class="p-6 border-b border-white/10">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-uni-lime text-uni-primary font-extrabold text-lg flex items-center justify-center shadow-md shrink-0">
+            UP
+          </div>
+          <div class="min-w-0">
+            <div id="brand-unit-sidebar" class="text-[11px] uppercase tracking-widest text-uni-pink font-semibold truncate">Uniodonto PB</div>
+            <h1 id="brand-title-sidebar" class="text-base font-bold leading-tight truncate">CRM PJ Comercial</h1>
+          </div>
+        </div>
+        <p class="mt-3 text-xs text-white/75 leading-relaxed">
+          Controle integrado de prospecção empresarial, visitas comerciais e captação B2C.
+        </p>
+      </div>
+
+      <!-- Navegação por Abas -->
+      <nav class="p-4 space-y-1.5" aria-label="Menu principal">
+        <button data-tab="tab-dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-uni-accent text-white shadow">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z"/>
+          </svg>
+          <span>Dashboard & Relatório</span>
+        </button>
+
+        <button data-tab="tab-empresas" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/85 hover:bg-uni-hover hover:text-white transition">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 21h19.5m-18-18v18m10.5-18v18m6-13.5V21M6.75 6.75h.75m-.75 3h.75m-.75 3h.75m3-6h.75m-.75 3h.75m-.75 3h.75M6.75 21v-3.375c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21M3 3h12m-.75 4.5H21m-3.75 3.75h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008zm0 3h.008v.008h-.008v-.008z"/>
+            </svg>
+            <span>CRM PJ – Empresas</span>
+          </span>
+          <span id="badge-total-empresas" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-uni-lime text-uni-primary">0</span>
+        </button>
+
+        <button data-tab="tab-visitas" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/85 hover:bg-uni-hover hover:text-white transition">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9 12h3.75M9 15h3.75M9 18h3.75m3 .75H18a2.25 2.25 0 002.25-2.25V6.108c0-1.135-.845-2.098-1.976-2.192a48.424 48.424 0 00-1.123-.08m-5.801 0c-.065.21-.1.433-.1.664 0 .414.336.75.75.75h4.5a.75.75 0 00.75-.75 2.25 2.25 0 00-.1-.664m-5.8 0A2.251 2.251 0 0113.5 2.25H15c1.012 0 1.867.668 2.15 1.586m-5.8 0c-.376.023-.75.05-1.124.08C9.095 4.01 8.25 4.973 8.25 6.108V8.25m0 0H4.875c-.621 0-1.125.504-1.125 1.125v11.25c0 .621.504 1.125 1.125 1.125h9.75c.621 0 1.125-.504 1.125-1.125V9.375c0-.621-.504-1.125-1.125-1.125H8.25z"/>
+            </svg>
+            <span>Controle de Visitas</span>
+          </span>
+          <span id="badge-total-visitas" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-white/15 text-white">0</span>
+        </button>
+
+        <button data-tab="tab-calendario" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/85 hover:bg-uni-hover hover:text-white transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5"/>
+          </svg>
+          <span>Calendário (05 a 30)</span>
+        </button>
+
+        <button data-tab="tab-b2c" class="nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/85 hover:bg-uni-hover hover:text-white transition">
+          <span class="flex items-center gap-3">
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M18 18.72a9.094 9.094 0 003.741-.479 3 3 0 00-4.682-2.72m.94 3.198l.001.031c0 .225-.012.447-.037.666A11.944 11.944 0 0112 21c-2.17 0-4.207-.576-5.963-1.584A6.062 6.062 0 016 18.719m12 0a5.971 5.971 0 00-.941-3.197m0 0A5.995 5.995 0 0012 12.75a5.995 5.995 0 00-5.058 2.772m0 0a3 3 0 00-4.681 2.72 8.986 8.986 0 003.74.477m.94-3.197a5.971 5.971 0 00-.94 3.197M15 6.75a3 3 0 11-6 0 3 3 0 016 0zm6 3a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0zm-13.5 0a2.25 2.25 0 11-4.5 0 2.25 2.25 0 014.5 0z"/>
+            </svg>
+            <span>Forms B2C</span>
+          </span>
+          <span id="badge-total-b2c" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-uni-pink/25 text-uni-pink">0</span>
+        </button>
+
+        <button data-tab="tab-config" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/85 hover:bg-uni-hover hover:text-white transition">
+          <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.343 3.94c.09-.542.56-.94 1.11-.94h1.093c.55 0 1.02.398 1.11.94l.149.894c.07.424.384.764.78.93.398.164.855.142 1.205-.108l.737-.527a1.125 1.125 0 011.45.12l.773.774c.39.389.44 1.002.12 1.45l-.527.737c-.25.35-.272.806-.107 1.204.165.397.505.71.93.78l.893.15c.543.09.94.56.94 1.109v1.094c0 .55-.397 1.02-.94 1.11l-.893.149c-.425.07-.765.383-.93.78-.165.398-.143.854.107 1.204l.527.738c.32.447.269 1.06-.12 1.45l-.774.773a1.125 1.125 0 01-1.449.12l-.738-.527c-.35-.25-.806-.272-1.203-.107-.397.165-.71.505-.781.929l-.149.894c-.09.542-.56.94-1.11.94h-1.094c-.55 0-1.019-.398-1.11-.94l-.148-.894c-.071-.424-.384-.764-.781-.93-.398-.164-.854-.142-1.204.108l-.738.527c-.447.32-1.06.269-1.45-.12l-.773-.774a1.125 1.125 0 01-.12-1.45l.527-.737c.25-.35.273-.806.108-1.204-.165-.397-.505-.71-.93-.78l-.894-.15c-.542-.09-.94-.56-.94-1.109v-1.094c0-.55.398-1.02.94-1.11l.894-.149c.424-.07.765-.383.93-.78.165-.398.143-.854-.107-1.204l-.527-.738a1.125 1.125 0 01.12-1.45l.773-.773a1.125 1.125 0 011.45-.12l.737.527c.35.25.807.272 1.204.107.397-.165.71-.505.78-.929l.15-.894z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+          </svg>
+          <span>Configurações / Equipe</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Rodapé da Sidebar -->
+    <div class="p-4 border-t border-white/10 space-y-2.5">
+      <button id="btn-open-arch" class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold bg-white/10 hover:bg-white/20 text-uni-lime transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"/>
+        </svg>
+        Diagnóstico & Arquitetura
+      </button>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button id="btn-reset-demo" class="px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-uni-hover hover:bg-uni-accent text-white transition" title="Restaurar dados iniciais de demonstração">
+          Restaurar Demo
+        </button>
+        <button id="btn-clear-all" class="px-2.5 py-2 rounded-xl text-[11px] font-semibold bg-black/25 hover:bg-red-700/80 text-white/90 transition" title="Limpar todos os dados salvos">
+          Limpar Dados
+        </button>
+      </div>
+
+      <p class="text-[10px] text-center text-white/50 pt-1">
+        Persistência local ativa (localStorage)
+      </p>
+    </div>
+  </aside>
+
+  <!-- ========================================================= -->
+  <!-- CONTEÚDO PRINCIPAL                                        -->
+  <!-- ========================================================= -->
+  <main id="main-wrapper" class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1440px] mx-auto w-full">
+
+    <!-- ======================================================= -->
+    <!-- ABA 1: DASHBOARD & RELATÓRIO GERENCIAL                  -->
+    <!-- ======================================================= -->
+    <section id="tab-dashboard" class="tab-panel active space-y-6">
+
+      <!-- Cabeçalho exclusivo para Impressão A4 -->
+      <div class="print-header">
+        <div style="display:flex; justify-content:space-between; align-items:flex-end;">
+          <div>
+            <h1 id="print-title" style="font-size:16pt; font-weight:800; margin:0;">UNIODONTO PB — RELATÓRIO GERENCIAL CRM PJ</h1>
+            <p id="print-subtitle" style="font-size:9.5pt; margin:2px 0 0 0;">Controle de Prospecção Empresarial, Visitas Comerciais e Conversão</p>
+          </div>
+          <div style="text-align:right; font-size:8.5pt;">
+            <div><strong>Período Ref.:</strong> <span id="print-ref-period">-</span></div>
+            <div><strong>Emissão:</strong> <span id="print-date"></span></div>
+            <div><strong>Filtro:</strong> <span id="print-filter-info">Todos os registros</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Cabeçalho da Aba -->
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <span id="dash-ref-badge" class="no-print inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-uni-accent bg-uni-pink/25 px-3 py-1 rounded-full mb-2">
+            Relatório de Empresas Visitadas
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-bold text-uni-primary tracking-tight">Dashboard & Relatório Gerencial</h2>
+          <p class="text-sm text-gray-600 mt-1">Visão consolidada do volume de prospecção, produtividade das visitas e resultados comerciais.</p>
+        </div>
+
+        <div class="no-print flex flex-wrap items-center gap-2.5">
+          <button id="btn-export-csv-report" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-uni-primary/20 text-uni-primary hover:bg-uni-primary hover:text-white text-sm font-semibold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+            </svg>
+            Exportar Relatório (CSV)
+          </button>
+          <button id="btn-print-report" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-uni-accent hover:bg-uni-hover text-white text-sm font-semibold shadow-sm transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0m10.5 0V3.375c0-.621-.504-1.125-1.125-1.125h-8.25c-.621 0-1.125.504-1.125 1.125v3.659M18 10.5h.008v.008H18V10.5zm-3 0h.008v.008H15V10.5z"/>
+            </svg>
+            Imprimir Relatório (A4)
+          </button>
+        </div>
+      </div>
+
+      <!-- Banner de Alerta Dinâmico: Próxima Data Fixa (05, 10, 15, 20, 25, 30) -->
+      <div id="milestone-banner" class="no-print rounded-2xl p-4 sm:p-5 border shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white border-uni-primary/15">
+        <div class="flex items-start gap-3.5">
+          <div id="milestone-icon" class="w-11 h-11 rounded-xl bg-uni-lime text-uni-primary flex items-center justify-center font-extrabold text-lg shrink-0 shadow-sm">
+            30
+          </div>
+          <div>
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="milestone-badge" class="text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-uni-primary text-uni-lime">
+                Data Principal
+              </span>
+              <span id="milestone-title" class="font-bold text-uni-primary text-sm sm:text-base">
+                Carregando próxima data de acompanhamento...
+              </span>
+            </div>
+            <p id="milestone-desc" class="text-xs sm:text-sm text-gray-600 mt-1">
+              Datas fixas mensais: 05, 10, 15, 20, 25 e 30. Nos dias <strong>20 e 30</strong> ocorre a consolidação gerencial.
+            </p>
+          </div>
+        </div>
+        <button data-tab="tab-calendario" class="nav-jump shrink-0 px-4 py-2 rounded-xl bg-uni-primary hover:bg-uni-hover text-white text-xs font-semibold transition">
+          Ver Calendário
+        </button>
+      </div>
+
+      <!-- Barra de Filtros do Relatório -->
+      <div class="no-print bg-white rounded-2xl p-4 border border-gray-200/80 shadow-sm flex flex-col sm:flex-row items-stretch sm:items-end gap-3">
+        <div class="flex-1">
+          <label for="dash-filter-month" class="block text-xs font-semibold text-uni-primary mb-1">Período / Mês</label>
+          <input type="month" id="dash-filter-month" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+        </div>
+        <div class="flex-1">
+          <label for="dash-filter-consultant" class="block text-xs font-semibold text-uni-primary mb-1">Colaborador Responsável</label>
+          <select id="dash-filter-consultant" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent">
+            <option value="">Todos os consultores</option>
+          </select>
+        </div>
+        <button id="btn-dash-clear-filters" class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 text-sm font-medium transition">
+          Limpar Filtros
+        </button>
+      </div>
+
+      <!-- 8 Cards de KPIs em Tempo Real -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 avoid-break">
+        <!-- 1. Total Cadastradas -->
+        <div class="kpi-card kpi-highlight bg-uni-primary text-white rounded-2xl p-5 shadow-sm relative overflow-hidden">
+          <div class="text-xs font-semibold uppercase tracking-wider text-uni-pink">Total de Empresas</div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpi-total-cadastradas" class="text-3xl font-extrabold">0</span>
+            <span class="no-print text-[11px] font-bold px-2 py-0.5 rounded-full bg-uni-lime text-uni-primary">Base PJ</span>
+          </div>
+          <p class="text-xs text-white/75 mt-1">Cadastradas no CRM PJ</p>
+        </div>
+
+        <!-- 2. Total Visitadas -->
+        <div class="kpi-card bg-white rounded-2xl p-5 border border-gray-200/80 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-uni-hover">Empresas Visitadas</div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpi-total-visitadas" class="text-3xl font-extrabold text-uni-primary">0</span>
+            <span id="kpi-pct-visitadas" class="text-xs font-bold px-2 py-0.5 rounded-full bg-uni-lime text-uni-primary">0%</span>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">Com ao menos 1 visita</p>
+        </div>
+
+        <!-- 3. Ainda não visitadas -->
+        <div class="kpi-card bg-white rounded-2xl p-5 border border-gray-200/80 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-amber-700">Não Visitadas</div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpi-nao-visitadas" class="text-3xl font-extrabold text-amber-700">0</span>
+            <span class="no-print text-xs font-semibold text-amber-700 bg-amber-100 px-2 py-0.5 rounded-full">Pendentes</span>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">Aguardando primeira visita</p>
+        </div>
+
+        <!-- 4. Quantidade de Visitas Realizadas -->
+        <div class="kpi-card bg-white rounded-2xl p-5 border border-gray-200/80 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-uni-accent">Visitas Realizadas</div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpi-qtd-visitas" class="text-3xl font-extrabold text-uni-accent">0</span>
+            <span class="no-print text-xs font-semibold text-uni-primary bg-uni-pink/30 px-2 py-0.5 rounded-full">Volume</span>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">Total de registros comerciais</p>
+        </div>
+
+        <!-- 5. Demonstrou Interesse -->
+        <div class="kpi-card bg-white rounded-2xl p-5 border border-gray-200/80 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-sky-700">Demonstrou Interesse</div>
+          <div class="mt-2 text-3xl font-extrabold text-sky-700" id="kpi-interesse">0</div>
+          <p class="text-xs text-gray-500 mt-1">Oportunidades aquecidas</p>
+        </div>
+
+        <!-- 6. Em Negociação -->
+        <div class="kpi-card bg-white rounded-2xl p-5 border border-gray-200/80 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-uni-primary">Em Negociação</div>
+          <div class="mt-2 text-3xl font-extrabold text-uni-primary" id="kpi-negociacao">0</div>
+          <p class="text-xs text-gray-500 mt-1">Propostas em andamento</p>
+        </div>
+
+        <!-- 7. Convertidas em Clientes -->
+        <div class="kpi-card bg-white rounded-2xl p-5 border-2 border-emerald-500/40 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-emerald-700">Convertidas em Clientes</div>
+          <div class="mt-2 flex items-baseline justify-between">
+            <span id="kpi-convertidas" class="text-3xl font-extrabold text-emerald-700">0</span>
+            <span id="kpi-taxa-conversao" class="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">0%</span>
+          </div>
+          <p class="text-xs text-gray-500 mt-1">Contratos fechados</p>
+        </div>
+
+        <!-- 8. Sem Interesse / Sem Retorno -->
+        <div class="kpi-card bg-white rounded-2xl p-5 border border-gray-200/80 shadow-sm">
+          <div class="text-xs font-semibold uppercase tracking-wider text-rose-700">Sem Interesse / Retorno</div>
+          <div class="mt-2 text-3xl font-extrabold text-rose-700" id="kpi-sem-interesse">0</div>
+          <p class="text-xs text-gray-500 mt-1">Descartadas ou sem resposta</p>
+        </div>
+      </div>
+
+      <!-- Funil Visual de Status + Tabela de Desempenho por Colaborador -->
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-6">
+
+        <!-- Funil Visual de Status -->
+        <div class="print-card xl:col-span-5 bg-white rounded-2xl p-5 border border-gray-200/80 shadow-sm avoid-break">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-uni-primary">Funil de Status Comercial</h3>
+            <span class="text-xs font-semibold text-gray-500">Distribuição PJ</span>
+          </div>
+          <div id="funnel-container" class="space-y-3.5">
+            <!-- Preenchido via JS -->
+          </div>
+        </div>
+
+        <!-- Desempenho por Colaborador Responsável -->
+        <div class="print-card xl:col-span-7 bg-white rounded-2xl p-5 border border-gray-200/80 shadow-sm avoid-break">
+          <div class="flex items-center justify-between mb-4">
+            <h3 class="text-base font-bold text-uni-primary">Desempenho por Colaborador Responsável</h3>
+            <span class="no-print text-xs font-bold px-2.5 py-1 rounded-full bg-uni-lime text-uni-primary">Equipe Comercial</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b-2 border-uni-primary/15 text-xs uppercase tracking-wider text-uni-primary bg-uni-bg/70">
+                  <th class="py-2.5 px-3 font-bold rounded-tl-lg">Colaborador</th>
+                  <th class="py-2.5 px-3 font-bold text-center">Cadastradas</th>
+                  <th class="py-2.5 px-3 font-bold text-center">Visitas</th>
+                  <th class="py-2.5 px-3 font-bold text-center">Negociação</th>
+                  <th class="py-2.5 px-3 font-bold text-center">Convertidas</th>
+                  <th class="py-2.5 px-3 font-bold text-center rounded-tr-lg">Conversão</th>
+                </tr>
+              </thead>
+              <tbody id="table-consultant-performance" class="divide-y divide-gray-100">
+                <!-- Preenchido via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Resumo rápido de B2C integrado (no Dashboard) -->
+      <div class="print-card bg-white rounded-2xl p-5 border border-gray-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 avoid-break">
+        <div>
+          <h3 class="text-sm font-bold text-uni-primary">Integração B2C (Visão Unificada)</h3>
+          <p class="text-xs text-gray-600 mt-0.5">
+            Atualmente existem <strong id="dash-b2c-count">0</strong> leads individuais/familiares (B2C) captados em base segregada, sem duplicar cadastros PJ.
+          </p>
+        </div>
+        <button data-tab="tab-b2c" class="no-print nav-jump px-4 py-2 rounded-xl border border-uni-accent text-uni-accent hover:bg-uni-accent hover:text-white text-xs font-semibold transition shrink-0">
+          Acessar Forms B2C
+        </button>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- ABA 2: CRM PJ – CADASTRO DE EMPRESAS                    -->
+    <!-- ======================================================= -->
+    <section id="tab-empresas" class="tab-panel space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-uni-primary tracking-tight">CRM PJ – Cadastro de Empresas</h2>
+          <p class="text-sm text-gray-600 mt-1">Cadastre e acompanhe empresas prospectadas, status da negociação e histórico de visitas.</p>
+        </div>
+        <div class="inline-flex items-center gap-2 bg-uni-primary text-white px-4 py-2 rounded-xl shadow-sm">
+          <span class="text-xs text-uni-pink font-medium">Total Cadastradas:</span>
+          <span id="empresas-total-header" class="text-lg font-extrabold text-uni-lime">0</span>
+        </div>
+      </div>
+
+      <!-- Formulário de Cadastro / Edição de Empresa -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <h3 id="empresa-form-title" class="text-base font-bold text-uni-primary">Nova Empresa Prospectada</h3>
+          <button type="button" id="btn-cancel-edit-empresa" class="hidden text-xs font-semibold text-rose-600 hover:underline">
+            Cancelar edição
+          </button>
+        </div>
+
+        <form id="form-empresa" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <input type="hidden" id="emp-id" />
+
+          <div class="lg:col-span-2">
+            <label for="emp-nome" class="block text-xs font-semibold text-uni-primary mb-1">Nome da Empresa *</label>
+            <input type="text" id="emp-nome" required placeholder="Ex: Clínica Vida Plena LTDA" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          </div>
+
+          <div>
+            <label for="emp-cnpj" class="block text-xs font-semibold text-uni-primary mb-1">CNPJ *</label>
+            <input type="text" id="emp-cnpj" required maxlength="18" placeholder="00.000.000/0000-00" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          </div>
+
+          <div>
+            <label for="emp-contato" class="block text-xs font-semibold text-uni-primary mb-1">Responsável pelo Contato na Empresa *</label>
+            <input type="text" id="emp-contato" required placeholder="Ex: Mariana Costa (RH)" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          </div>
+
+          <div>
+            <label for="emp-consultor" class="block text-xs font-semibold text-uni-primary mb-1">Colaborador Responsável pela Prospecção *</label>
+            <select id="emp-consultor" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent">
+              <option value="">Selecione o consultor...</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="emp-data-contato" class="block text-xs font-semibold text-uni-primary mb-1">Data do Primeiro Contato *</label>
+            <input type="date" id="emp-data-contato" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          </div>
+
+          <div>
+            <label for="emp-status" class="block text-xs font-semibold text-uni-primary mb-1">Status da Negociação *</label>
+            <select id="emp-status" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent">
+              <option value="Novo Contato">Novo Contato</option>
+              <option value="Demonstrou Interesse">Demonstrou Interesse</option>
+              <option value="Em Negociação">Em Negociação</option>
+              <option value="Convertida em Cliente">Convertida em Cliente</option>
+              <option value="Sem Interesse">Sem Interesse</option>
+              <option value="Sem Retorno">Sem Retorno</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2 flex items-end justify-end gap-2.5">
+            <button type="reset" class="px-4 py-2.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 text-sm font-semibold transition">
+              Limpar
+            </button>
+            <button type="submit" id="btn-save-empresa" class="px-6 py-2.5 rounded-xl bg-uni-accent hover:bg-uni-hover text-white text-sm font-bold shadow-sm transition">
+              Cadastrar Empresa
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filtros e Busca -->
+      <div class="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-5">
+          <input type="text" id="emp-search" placeholder="Buscar por nome da empresa, CNPJ ou contato..." class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+        </div>
+        <div class="md:col-span-3">
+          <select id="emp-filter-status" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent">
+            <option value="">Todos os status</option>
+            <option value="Novo Contato">Novo Contato</option>
+            <option value="Demonstrou Interesse">Demonstrou Interesse</option>
+            <option value="Em Negociação">Em Negociação</option>
+            <option value="Convertida em Cliente">Convertida em Cliente</option>
+            <option value="Sem Interesse">Sem Interesse</option>
+            <option value="Sem Retorno">Sem Retorno</option>
+          </select>
+        </div>
+        <div class="md:col-span-4">
+          <select id="emp-filter-consultor" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent">
+            <option value="">Todos os colaboradores</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Tabela de Empresas -->
+      <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-uni-primary text-white text-xs uppercase tracking-wider">
+                <th class="py-3 px-4 font-semibold">Empresa / CNPJ</th>
+                <th class="py-3 px-4 font-semibold">Contato</th>
+                <th class="py-3 px-4 font-semibold">Colaborador</th>
+                <th class="py-3 px-4 font-semibold">1º Contato</th>
+                <th class="py-3 px-4 font-semibold text-center">Visita</th>
+                <th class="py-3 px-4 font-semibold">Status</th>
+                <th class="py-3 px-4 font-semibold text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="table-empresas-body" class="divide-y divide-gray-100">
+              <!-- Preenchido via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- ABA 3: CONTROLE DE VISITAS COMERCIAIS                   -->
+    <!-- ======================================================= -->
+    <section id="tab-visitas" class="tab-panel space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-uni-primary tracking-tight">Controle de Visitas Comerciais</h2>
+          <p class="text-sm text-gray-600 mt-1">Registre cada visita realizada, avalie a qualidade da abordagem e acompanhe os próximos passos.</p>
+        </div>
+      </div>
+
+      <!-- Formulário de Registro de Visita -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm">
+        <h3 class="text-base font-bold text-uni-primary mb-4">Registrar Nova Visita</h3>
+        <form id="form-visita" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2">
+            <label for="vis-empresa" class="block text-xs font-semibold text-uni-primary mb-1">Empresa Visitada *</label>
+            <select id="vis-empresa" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent">
+              <option value="">Selecione a empresa cadastrada...</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="vis-data" class="block text-xs font-semibold text-uni-primary mb-1">Data da Visita *</label>
+            <input type="date" id="vis-data" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          </div>
+
+          <div>
+            <label for="vis-consultor" class="block text-xs font-semibold text-uni-primary mb-1">Responsável pela Visita *</label>
+            <select id="vis-consultor" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent">
+              <option value="">Selecione o consultor...</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="vis-pessoa" class="block text-xs font-semibold text-uni-primary mb-1">Pessoa Contatada na Empresa *</label>
+            <input type="text" id="vis-pessoa" required placeholder="Nome e cargo" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          </div>
+
+          <div>
+            <label for="vis-situacao" class="block text-xs font-semibold text-uni-primary mb-1">Situação da Oportunidade *</label>
+            <select id="vis-situacao" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent">
+              <option value="Demonstrou Interesse">Demonstrou Interesse</option>
+              <option value="Em Negociação">Em Negociação</option>
+              <option value="Convertida em Cliente">Convertida em Cliente</option>
+              <option value="Sem Interesse">Sem Interesse</option>
+              <option value="Sem Retorno">Sem Retorno</option>
+            </select>
+          </div>
+
+          <div class="md:col-span-2 lg:col-span-3">
+            <label for="vis-resumo" class="block text-xs font-semibold text-uni-primary mb-1">Resumo do que foi conversado *</label>
+            <textarea id="vis-resumo" rows="2" required placeholder="Principais pontos abordados, quantidade de vidas estimadas, objeções..." class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent"></textarea>
+          </div>
+
+          <div>
+            <label for="vis-resultado" class="block text-xs font-semibold text-uni-primary mb-1">Resultado da Visita *</label>
+            <input type="text" id="vis-resultado" required placeholder="Ex: Proposta solicitada para 45 vidas" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          </div>
+
+          <div class="md:col-span-1 lg:col-span-2">
+            <label for="vis-proximos" class="block text-xs font-semibold text-uni-primary mb-1">Próximos Passos *</label>
+            <input type="text" id="vis-proximos" required placeholder="Ex: Enviar tabela odontológica e retornar na sexta-feira" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          </div>
+
+          <div class="md:col-span-2 lg:col-span-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1">
+            <label class="inline-flex items-center gap-2 text-xs font-medium text-gray-700 cursor-pointer">
+              <input type="checkbox" id="vis-sync-status" checked class="w-4 h-4 accent-uni-accent rounded" />
+              Atualizar automaticamente o status da empresa no CRM PJ com a situação acima
+            </label>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-uni-accent hover:bg-uni-hover text-white text-sm font-bold shadow-sm transition">
+              Salvar Visita
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Filtros do Histórico de Visitas -->
+      <div class="bg-white rounded-2xl p-4 border border-gray-200/80 shadow-sm grid grid-cols-1 md:grid-cols-12 gap-3">
+        <div class="md:col-span-6">
+          <input type="text" id="vis-search" placeholder="Pesquisar por empresa, resumo, resultado ou pessoa contatada..." class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+        </div>
+        <div class="md:col-span-3">
+          <select id="vis-filter-consultor" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent">
+            <option value="">Todos os consultores</option>
+          </select>
+        </div>
+        <div class="md:col-span-3">
+          <select id="vis-filter-situacao" class="w-full px-3 py-2 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent">
+            <option value="">Todas as situações</option>
+            <option value="Demonstrou Interesse">Demonstrou Interesse</option>
+            <option value="Em Negociação">Em Negociação</option>
+            <option value="Convertida em Cliente">Convertida em Cliente</option>
+            <option value="Sem Interesse">Sem Interesse</option>
+            <option value="Sem Retorno">Sem Retorno</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Lista Detalhada de Visitas (Cards) -->
+      <div id="visitas-list-container" class="space-y-4">
+        <!-- Preenchido via JS -->
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- ABA 4: CALENDÁRIO DE ACOMPANHAMENTO                     -->
+    <!-- ======================================================= -->
+    <section id="tab-calendario" class="tab-panel space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-uni-primary tracking-tight">Calendário de Acompanhamento</h2>
+          <p class="text-sm text-gray-600 mt-1">
+            Datas fixas mensais: <strong>05, 10, 15, 20, 25 e 30</strong>. Destaque especial para <strong>20 e 30</strong> (Consolidação Gerencial).
+          </p>
+        </div>
+
+        <div class="flex items-center gap-2 bg-white px-3 py-2 rounded-xl border border-gray-200 shadow-sm">
+          <button id="cal-prev" class="p-1.5 rounded-lg hover:bg-uni-bg text-uni-primary font-bold" title="Mês anterior">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 19.5L8.25 12l7.5-7.5"/></svg>
+          </button>
+          <span id="cal-month-label" class="min-w-[150px] text-center font-bold text-uni-primary text-sm capitalize"></span>
+          <button id="cal-next" class="p-1.5 rounded-lg hover:bg-uni-bg text-uni-primary font-bold" title="Próximo mês">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.25 4.5l7.5 7.5-7.5 7.5"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Legenda -->
+      <div class="flex flex-wrap items-center gap-4 bg-white rounded-2xl px-4 py-3 border border-gray-200/80 shadow-sm text-xs font-medium">
+        <div class="flex items-center gap-2">
+          <span class="w-4 h-4 rounded border-2 border-uni-primary bg-uni-pink/25 inline-block"></span>
+          <span><strong>20 e 30:</strong> Datas Principais (Consolidação)</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-4 h-4 rounded border-2 border-uni-hover bg-[#fdf6fa] inline-block"></span>
+          <span><strong>05, 10, 15, 25:</strong> Acompanhamento Fixo</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="w-3 h-3 rounded-full bg-uni-accent inline-block"></span>
+          <span>Visita registrada na data</span>
+        </div>
+      </div>
+
+      <!-- Grade do Calendário -->
+      <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
+        <div class="grid grid-cols-7 bg-uni-primary text-white text-center text-xs font-bold py-2.5">
+          <div>Dom</div><div>Seg</div><div>Ter</div><div>Qua</div><div>Qui</div><div>Sex</div><div>Sáb</div>
+        </div>
+        <div id="calendar-grid" class="grid grid-cols-7 divide-x divide-y divide-gray-200/70">
+          <!-- Preenchido via JS -->
+        </div>
+      </div>
+
+      <!-- Painel Editável de Checkpoints e Metas (Dias 05, 10, 15, 20, 25 e 30) -->
+      <div class="bg-white rounded-2xl p-5 border border-gray-200/80 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="text-base font-bold text-uni-primary">Checkpoints e Metas do Mês (Editáveis)</h3>
+            <p class="text-xs text-gray-600">Edite objetivo, responsável, meta numérica, observações e status de cada data fixa.</p>
+          </div>
+          <span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-uni-lime text-uni-primary">05 • 10 • 15 • 20 • 25 • 30</span>
+        </div>
+        <div id="checkpoints-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <!-- Preenchido via JS -->
+        </div>
+      </div>
+
+      <!-- Detalhe de visitas do mês -->
+      <div class="bg-white rounded-2xl p-5 border border-gray-200/80 shadow-sm">
+        <h3 class="text-base font-bold text-uni-primary mb-3">Visitas Registradas neste Mês</h3>
+        <div id="calendar-month-visits" class="space-y-2 text-sm">
+          <!-- Preenchido via JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- ABA 5: FORMS B2C (INTEGRADO)                            -->
+    <!-- ======================================================= -->
+    <section id="tab-b2c" class="tab-panel space-y-6">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <h2 class="text-2xl sm:text-3xl font-bold text-uni-primary tracking-tight">Forms B2C (Integrado)</h2>
+          <p class="text-sm text-gray-600 mt-1">Captação de leads de planos individuais e familiares com visão unificada, sem duplicar cadastros PJ.</p>
+        </div>
+        <button id="btn-export-b2c-csv" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-uni-primary/20 text-uni-primary hover:bg-uni-primary hover:text-white text-sm font-semibold shadow-sm transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M16.5 12L12 16.5m0 0L7.5 12m4.5 4.5V3"/>
+          </svg>
+          Exportar Leads B2C (CSV)
+        </button>
+      </div>
+
+      <!-- Formulário B2C -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm">
+        <h3 class="text-base font-bold text-uni-primary mb-4">Captar Novo Lead Individual / Familiar</h3>
+        <form id="form-b2c" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2">
+            <label for="b2c-nome" class="block text-xs font-semibold text-uni-primary mb-1">Nome Completo *</label>
+            <input type="text" id="b2c-nome" required placeholder="Nome completo do interessado" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          </div>
+
+          <div>
+            <label for="b2c-tel" class="block text-xs font-semibold text-uni-primary mb-1">WhatsApp / Telefone *</label>
+            <input type="text" id="b2c-tel" required placeholder="(83) 99999-9999" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          </div>
+
+          <div>
+            <label for="b2c-email" class="block text-xs font-semibold text-uni-primary mb-1">E-mail</label>
+            <input type="email" id="b2c-email" placeholder="cliente@email.com" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          </div>
+
+          <div>
+            <label for="b2c-cidade" class="block text-xs font-semibold text-uni-primary mb-1">Cidade / Bairro *</label>
+            <input type="text" id="b2c-cidade" required placeholder="Ex: João Pessoa - Manaíra" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          </div>
+
+          <div>
+            <label for="b2c-plano" class="block text-xs font-semibold text-uni-primary mb-1">Interesse de Plano *</label>
+            <select id="b2c-plano" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent">
+              <option value="Uniessencial">Uniessencial</option>
+              <option value="Uniessencial Plus">Uniessencial Plus</option>
+              <option value="Unikids">Unikids</option>
+              <option value="Uniorto">Uniorto</option>
+              <option value="Familiar">Plano Familiar</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="b2c-origem" class="block text-xs font-semibold text-uni-primary mb-1">Origem do Lead *</label>
+            <select id="b2c-origem" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent">
+              <option value="Site Institucional">Site Institucional</option>
+              <option value="Instagram / Redes Sociais">Instagram / Redes Sociais</option>
+              <option value="Indicação">Indicação</option>
+              <option value="Ação de Rua / Evento">Ação de Rua / Evento</option>
+              <option value="WhatsApp Direto">WhatsApp Direto</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="b2c-consultor" class="block text-xs font-semibold text-uni-primary mb-1">Consultor Atribuído *</label>
+            <select id="b2c-consultor" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent">
+              <option value="">Selecione...</option>
+            </select>
+          </div>
+
+          <div class="flex items-end justify-end">
+            <button type="submit" class="w-full sm:w-auto px-6 py-2.5 rounded-xl bg-uni-accent hover:bg-uni-hover text-white text-sm font-bold shadow-sm transition">
+              Cadastrar Lead B2C
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Tabela de Leads B2C -->
+      <div class="bg-white rounded-2xl border border-gray-200/80 shadow-sm overflow-hidden">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-sm">
+            <thead>
+              <tr class="bg-uni-primary text-white text-xs uppercase tracking-wider">
+                <th class="py-3 px-4 font-semibold">Nome / Contato</th>
+                <th class="py-3 px-4 font-semibold">Cidade / Bairro</th>
+                <th class="py-3 px-4 font-semibold">Plano / Obs.</th>
+                <th class="py-3 px-4 font-semibold">Origem</th>
+                <th class="py-3 px-4 font-semibold">Consultor</th>
+                <th class="py-3 px-4 font-semibold">Status</th>
+                <th class="py-3 px-4 font-semibold text-right">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="table-b2c-body" class="divide-y divide-gray-100">
+              <!-- Preenchido via JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======================================================= -->
+    <!-- ABA 6: CONFIGURAÇÕES / EQUIPE (100% EDITÁVEL)           -->
+    <!-- ======================================================= -->
+    <section id="tab-config" class="tab-panel space-y-6">
+      <div>
+        <h2 class="text-2xl sm:text-3xl font-bold text-uni-primary tracking-tight">Configurações & Equipe Comercial</h2>
+        <p class="text-sm text-gray-600 mt-1">Edite os textos institucionais do sistema, gerencie os colaboradores e faça backup completo em JSON.</p>
+      </div>
+
+      <!-- Textos Institucionais -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm">
+        <h3 class="text-base font-bold text-uni-primary mb-4">Identidade & Período do Relatório</h3>
+        <form id="form-config-texts" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div>
+            <label for="cfg-title" class="block text-xs font-semibold text-uni-primary mb-1">Título do Sistema</label>
+            <input type="text" id="cfg-title" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          </div>
+          <div>
+            <label for="cfg-unit" class="block text-xs font-semibold text-uni-primary mb-1">Unidade / Departamento</label>
+            <input type="text" id="cfg-unit" required class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          </div>
+          <div>
+            <label for="cfg-period" class="block text-xs font-semibold text-uni-primary mb-1">Período de Referência do Relatório</label>
+            <input type="text" id="cfg-period" required placeholder="Ex: Dezembro / 2026" class="w-full px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          </div>
+          <div class="md:col-span-3 flex justify-end">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-uni-accent hover:bg-uni-hover text-white text-sm font-bold shadow-sm transition">
+              Salvar Textos do Sistema
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Gerenciar Colaboradores (Consultores) -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <h3 class="text-base font-bold text-uni-primary">Colaboradores / Consultores Comerciais</h3>
+          <span id="cfg-team-count" class="text-xs font-bold px-2.5 py-1 rounded-full bg-uni-lime text-uni-primary">0 membros</span>
+        </div>
+
+        <form id="form-add-consultant" class="flex flex-col sm:flex-row gap-2.5">
+          <input type="text" id="cfg-new-consultant" required placeholder="Nome do novo colaborador..." class="flex-1 px-3.5 py-2.5 rounded-xl border border-gray-300 text-sm focus:outline-none focus:ring-2 focus:ring-uni-accent/40 focus:border-uni-accent" />
+          <button type="submit" class="px-5 py-2.5 rounded-xl bg-uni-primary hover:bg-uni-hover text-white text-sm font-bold transition shrink-0">
+            + Adicionar Colaborador
+          </button>
+        </form>
+
+        <div id="cfg-team-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+          <!-- Preenchido via JS -->
+        </div>
+      </div>
+
+      <!-- Backup JSON (Exportar / Importar / Restaurar) -->
+      <div class="bg-white rounded-2xl p-5 sm:p-6 border border-gray-200/80 shadow-sm space-y-4">
+        <h3 class="text-base font-bold text-uni-primary">Backup Completo (JSON)</h3>
+        <p class="text-xs text-gray-600">Salve uma cópia de segurança de todas as empresas, visitas, leads B2C, checkpoints, equipe e configurações.</p>
+        <div class="flex flex-wrap items-center gap-3">
+          <button id="btn-export-json" class="px-5 py-2.5 rounded-xl bg-uni-primary hover:bg-uni-hover text-white text-sm font-bold transition">
+            Exportar Backup JSON
+          </button>
+          <label class="px-5 py-2.5 rounded-xl border border-uni-accent text-uni-accent hover:bg-uni-accent hover:text-white text-sm font-bold transition cursor-pointer">
+            Importar Backup JSON
+            <input type="file" id="input-import-json" accept="application/json" class="hidden" />
+          </label>
+          <button id="btn-cfg-reset-demo" class="px-5 py-2.5 rounded-xl border border-amber-500 text-amber-700 hover:bg-amber-50 text-sm font-semibold transition">
+            Restaurar Padrão
+          </button>
+          <button id="btn-cfg-clear-all" class="px-5 py-2.5 rounded-xl border border-rose-500 text-rose-700 hover:bg-rose-50 text-sm font-semibold transition">
+            Limpar Tudo
+          </button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: EDITAR EMPRESA (CRM PJ)                            -->
+  <!-- ========================================================= -->
+  <div id="edit-empresa-modal" class="no-print fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden border border-uni-primary/15">
+      <div class="bg-uni-primary text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="font-bold text-base">Editar Empresa (CRM PJ)</h3>
+        <button data-close-modal="edit-empresa-modal" class="p-1 rounded-lg hover:bg-white/15">✕</button>
+      </div>
+      <form id="form-edit-empresa-modal" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="hidden" id="m-emp-id" />
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Nome da Empresa *</label>
+          <input type="text" id="m-emp-nome" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">CNPJ *</label>
+          <input type="text" id="m-emp-cnpj" required maxlength="18" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Responsável pelo Contato *</label>
+          <input type="text" id="m-emp-contato" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Colaborador Responsável *</label>
+          <select id="m-emp-consultor" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Data do 1º Contato *</label>
+          <input type="date" id="m-emp-data" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Status da Negociação *</label>
+          <select id="m-emp-status" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm">
+            <option value="Novo Contato">Novo Contato</option>
+            <option value="Demonstrou Interesse">Demonstrou Interesse</option>
+            <option value="Em Negociação">Em Negociação</option>
+            <option value="Convertida em Cliente">Convertida em Cliente</option>
+            <option value="Sem Interesse">Sem Interesse</option>
+            <option value="Sem Retorno">Sem Retorno</option>
+          </select>
+        </div>
+        <div class="md:col-span-2 flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="edit-empresa-modal" class="px-4 py-2 rounded-xl border border-gray-300 text-sm font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-uni-accent hover:bg-uni-hover text-white text-sm font-bold">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: EDITAR VISITA COMERCIAL                            -->
+  <!-- ========================================================= -->
+  <div id="edit-visita-modal" class="no-print fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden border border-uni-primary/15">
+      <div class="bg-uni-primary text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="font-bold text-base">Editar Visita Comercial</h3>
+        <button data-close-modal="edit-visita-modal" class="p-1 rounded-lg hover:bg-white/15">✕</button>
+      </div>
+      <form id="form-edit-visita-modal" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[82vh] overflow-y-auto">
+        <input type="hidden" id="m-vis-id" />
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Empresa Visitada *</label>
+          <select id="m-vis-empresa" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Data da Visita *</label>
+          <input type="date" id="m-vis-data" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Responsável pela Visita *</label>
+          <select id="m-vis-consultor" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Pessoa Contatada *</label>
+          <input type="text" id="m-vis-pessoa" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Situação da Oportunidade *</label>
+          <select id="m-vis-situacao" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm">
+            <option value="Demonstrou Interesse">Demonstrou Interesse</option>
+            <option value="Em Negociação">Em Negociação</option>
+            <option value="Convertida em Cliente">Convertida em Cliente</option>
+            <option value="Sem Interesse">Sem Interesse</option>
+            <option value="Sem Retorno">Sem Retorno</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Resumo do que foi conversado *</label>
+          <textarea id="m-vis-resumo" rows="2" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm"></textarea>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Resultado da Visita *</label>
+          <input type="text" id="m-vis-resultado" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Próximos Passos *</label>
+          <input type="text" id="m-vis-proximos" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div class="md:col-span-2 flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="edit-visita-modal" class="px-4 py-2 rounded-xl border border-gray-300 text-sm font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-uni-accent hover:bg-uni-hover text-white text-sm font-bold">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: EDITAR LEAD B2C                                    -->
+  <!-- ========================================================= -->
+  <div id="edit-b2c-modal" class="no-print fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden border border-uni-primary/15">
+      <div class="bg-uni-primary text-white px-6 py-4 flex items-center justify-between">
+        <h3 class="font-bold text-base">Editar Lead B2C</h3>
+        <button data-close-modal="edit-b2c-modal" class="p-1 rounded-lg hover:bg-white/15">✕</button>
+      </div>
+      <form id="form-edit-b2c-modal" class="p-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+        <input type="hidden" id="m-b2c-id" />
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Nome Completo *</label>
+          <input type="text" id="m-b2c-nome" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Telefone / WhatsApp *</label>
+          <input type="text" id="m-b2c-tel" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">E-mail</label>
+          <input type="email" id="m-b2c-email" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Cidade / Bairro *</label>
+          <input type="text" id="m-b2c-cidade" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Plano *</label>
+          <select id="m-b2c-plano" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm">
+            <option value="Uniessencial">Uniessencial</option>
+            <option value="Uniessencial Plus">Uniessencial Plus</option>
+            <option value="Unikids">Unikids</option>
+            <option value="Uniorto">Uniorto</option>
+            <option value="Familiar">Plano Familiar</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Origem *</label>
+          <select id="m-b2c-origem" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm">
+            <option value="Site Institucional">Site Institucional</option>
+            <option value="Instagram / Redes Sociais">Instagram / Redes Sociais</option>
+            <option value="Indicação">Indicação</option>
+            <option value="Ação de Rua / Evento">Ação de Rua / Evento</option>
+            <option value="WhatsApp Direto">WhatsApp Direto</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Consultor *</label>
+          <select id="m-b2c-consultor" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm"></select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Status *</label>
+          <select id="m-b2c-status" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm">
+            <option value="Novo Lead">Novo Lead</option>
+            <option value="Em Atendimento">Em Atendimento</option>
+            <option value="Proposta Enviada">Proposta Enviada</option>
+            <option value="Fechado">Fechado</option>
+            <option value="Perdido">Perdido</option>
+          </select>
+        </div>
+        <div class="md:col-span-2">
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Observações</label>
+          <textarea id="m-b2c-obs" rows="2" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" placeholder="Anotações de atendimento..."></textarea>
+        </div>
+        <div class="md:col-span-2 flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="edit-b2c-modal" class="px-4 py-2 rounded-xl border border-gray-300 text-sm font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-uni-accent hover:bg-uni-hover text-white text-sm font-bold">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: EDITAR CHECKPOINT DO CALENDÁRIO                    -->
+  <!-- ========================================================= -->
+  <div id="edit-checkpoint-modal" class="no-print fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden border border-uni-primary/15">
+      <div class="bg-uni-primary text-white px-6 py-4 flex items-center justify-between">
+        <h3 id="m-cp-header" class="font-bold text-base">Editar Checkpoint</h3>
+        <button data-close-modal="edit-checkpoint-modal" class="p-1 rounded-lg hover:bg-white/15">✕</button>
+      </div>
+      <form id="form-edit-checkpoint-modal" class="p-6 space-y-4">
+        <input type="hidden" id="m-cp-day" />
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Título / Objetivo *</label>
+          <input type="text" id="m-cp-title" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-uni-primary mb-1">Responsável *</label>
+            <select id="m-cp-owner" required class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm"></select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-uni-primary mb-1">Meta Numérica (visitas/contas)</label>
+            <input type="number" id="m-cp-goal" min="0" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm" />
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Status</label>
+          <select id="m-cp-status" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm">
+            <option value="Pendente">Pendente</option>
+            <option value="Concluído">Concluído</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-semibold text-uni-primary mb-1">Observações / Notas Rápidas</label>
+          <textarea id="m-cp-notes" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-gray-300 text-sm"></textarea>
+        </div>
+        <div class="flex justify-end gap-2 pt-2">
+          <button type="button" data-close-modal="edit-checkpoint-modal" class="px-4 py-2 rounded-xl border border-gray-300 text-sm font-semibold">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-uni-accent hover:bg-uni-hover text-white text-sm font-bold">Salvar Checkpoint</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- MODAL: DIAGNÓSTICO & ARQUITETURA                          -->
+  <!-- ========================================================= -->
+  <div id="arch-modal-overlay" class="no-print fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-2xl w-full shadow-2xl overflow-hidden border border-uni-primary/15">
+      <div class="bg-uni-primary text-white px-6 py-4 flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-base">Diagnóstico & Arquitetura do CRM</h3>
+          <p class="text-xs text-uni-pink">Como evitamos duplicidade entre B2C e PJ</p>
+        </div>
+        <button id="btn-close-arch" class="p-1.5 rounded-lg hover:bg-white/15 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 space-y-4 text-sm text-gray-700 leading-relaxed max-h-[75vh] overflow-y-auto">
+        <div class="p-3.5 rounded-xl bg-uni-bg border border-uni-primary/10">
+          <strong class="text-uni-primary">1. Segregação lógica de bases (Chaves Únicas):</strong>
+          <p class="mt-1">Leads individuais/familiares (<strong>B2C</strong>) e contas corporativas (<strong>PJ</strong>) são armazenados em coleções separadas (<code class="text-xs bg-white px-1.5 py-0.5 rounded border">uniodonto_b2c</code> e <code class="text-xs bg-white px-1.5 py-0.5 rounded border">uniodonto_empresas</code>). O cadastro PJ valida duplicidade por <strong>CNPJ</strong>.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-uni-bg border border-uni-primary/10">
+          <strong class="text-uni-primary">2. Vínculo relacional entre Empresas e Visitas:</strong>
+          <p class="mt-1">As visitas comerciais referenciam diretamente o <code>id</code> da empresa cadastrada no CRM PJ. Isso impede digitação duplicada de nomes de empresas e permite calcular automaticamente quais empresas <em>já foram visitadas</em> e quais <em>ainda não foram visitadas</em>.</p>
+        </div>
+        <div class="p-3.5 rounded-xl bg-uni-bg border border-uni-primary/10">
+          <strong class="text-uni-primary">3. Governança de datas e relatórios:</strong>
+          <p class="mt-1">O calendário fixa os marcos de acompanhamento nos dias <strong>05, 10, 15, 20, 25 e 30</strong>, com consolidação gerencial nos dias <strong>20 e 30</strong>. O Dashboard lê os dados em tempo real e oferece exportação CSV e impressão A4 P&B de alto contraste.</p>
+        </div>
+      </div>
+      <div class="px-6 py-3 bg-gray-50 border-t flex justify-end">
+        <button id="btn-ok-arch" class="px-5 py-2 rounded-xl bg-uni-primary text-white text-sm font-semibold hover:bg-uni-hover transition">
+          Entendi
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL GENÉRICO DE CONFIRMAÇÃO (Sem alert/confirm nativo) -->
+  <div id="modal-overlay" class="no-print fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl p-6 space-y-4 border border-gray-200">
+      <h3 id="modal-title" class="text-lg font-bold text-uni-primary">Confirmação</h3>
+      <p id="modal-message" class="text-sm text-gray-600"></p>
+      <div class="flex justify-end gap-2.5 pt-2">
+        <button id="modal-cancel" class="px-4 py-2 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 text-sm font-semibold transition">Cancelar</button>
+        <button id="modal-confirm" class="px-4 py-2 rounded-xl bg-uni-accent hover:bg-uni-hover text-white text-sm font-semibold transition">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOASTS -->
+  <div id="toast-container"></div>
+
+  <!-- ========================================================= -->
+  <!-- JAVASCRIPT DA APLICAÇÃO                                   -->
+  <!-- ========================================================= -->
+  <script>
+    (function () {
+      'use strict';
+
+      // Equipe padrão (editável em Configurações / Equipe)
+      const DEFAULT_CONSULTORES = [
+        'Ailton Jr',
+        'André Abreu',
+        'Dário',
+        'Eduardo Gomes',
+        'Eliane Rocha',
+        'Eva Laurentino',
+        'Laudicea',
+        'Oziene Santos',
+        'Victor Ferreira',
+        'Monaliza',
+        'João Igor',
+        'Alisson'
+      ];
+
+      const DEFAULT_CONFIG = {
+        title: 'CRM PJ Comercial',
+        unit: 'Uniodonto PB',
+        period: 'Dezembro / 2026'
+      };
+
+      const STATUS_LIST = [
+        'Novo Contato',
+        'Demonstrou Interesse',
+        'Em Negociação',
+        'Convertida em Cliente',
+        'Sem Interesse',
+        'Sem Retorno'
+      ];
+
+      const B2C_STATUS_LIST = [
+        'Novo Lead',
+        'Em Atendimento',
+        'Proposta Enviada',
+        'Fechado',
+        'Perdido'
+      ];
+
+      const STORAGE_KEYS = {
+        empresas: 'uniodonto_pj_empresas_v1',
+        visitas: 'uniodonto_pj_visitas_v1',
+        b2c: 'uniodonto_b2c_leads_v1',
+        consultores: 'uniodonto_consultores_v1',
+        config: 'uniodonto_config_v1',
+        checkpoints: 'uniodonto_checkpoints_v1'
+      };
+
+      // Estado em memória
+      let state = {
+        empresas: [],
+        visitas: [],
+        b2c: [],
+        consultores: [...DEFAULT_CONSULTORES],
+        config: { ...DEFAULT_CONFIG },
+        checkpoints: {},
+        calYear: new Date().getFullYear(),
+        calMonth: new Date().getMonth()
+      };
+
+      function getDefaultCheckpoints() {
+        return {
+          5:  { title: 'Revisão Inicial de Prospecção', owner: 'Ailton Jr', goal: 10, notes: 'Conferir primeiras abordagens do mês.', status: 'Pendente' },
+          10: { title: 'Acompanhamento de Visitas (1º Ciclo)', owner: 'Eliane Rocha', goal: 20, notes: 'Validar agenda de visitas externas.', status: 'Pendente' },
+          15: { title: 'Balanço Quinzenal de Pipeline', owner: 'Eduardo Gomes', goal: 30, notes: 'Atualizar status das propostas enviadas.', status: 'Pendente' },
+          20: { title: 'Consolidação Gerencial (Data Principal)', owner: 'André Abreu', goal: 40, notes: 'Emitir relatório parcial e revisar metas.', status: 'Pendente' },
+          25: { title: 'Sprint de Fechamento PJ', owner: 'Laudicea', goal: 50, notes: 'Priorizar empresas em negociação.', status: 'Pendente' },
+          30: { title: 'Fechamento Mensal & Relatório Final', owner: 'Oziene Santos', goal: 60, notes: 'Consolidar resultados para diretoria.', status: 'Pendente' }
+        };
+      }
+
+      function saveStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEYS.empresas, JSON.stringify(state.empresas));
+          localStorage.setItem(STORAGE_KEYS.visitas, JSON.stringify(state.visitas));
+          localStorage.setItem(STORAGE_KEYS.b2c, JSON.stringify(state.b2c));
+          localStorage.setItem(STORAGE_KEYS.consultores, JSON.stringify(state.consultores));
+          localStorage.setItem(STORAGE_KEYS.config, JSON.stringify(state.config));
+          localStorage.setItem(STORAGE_KEYS.checkpoints, JSON.stringify(state.checkpoints));
+        } catch (e) {
+          showToast('Erro ao salvar no navegador (localStorage).', 'error');
+        }
+      }
+
+      function loadStorage() {
+        try {
+          const e = localStorage.getItem(STORAGE_KEYS.empresas);
+          const v = localStorage.getItem(STORAGE_KEYS.visitas);
+          const b = localStorage.getItem(STORAGE_KEYS.b2c);
+          const c = localStorage.getItem(STORAGE_KEYS.consultores);
+          const cfg = localStorage.getItem(STORAGE_KEYS.config);
+          const cp = localStorage.getItem(STORAGE_KEYS.checkpoints);
+          if (e === null && v === null && b === null) {
+            const seed = getSeedData();
+            state.empresas = seed.empresas;
+            state.visitas = seed.visitas;
+            state.b2c = seed.b2c;
+            state.consultores = [...DEFAULT_CONSULTORES];
+            state.config = { ...DEFAULT_CONFIG };
+            state.checkpoints = getDefaultCheckpoints();
+            saveStorage();
+          } else {
+            state.empresas = JSON.parse(e || '[]');
+            state.visitas = JSON.parse(v || '[]');
+            state.b2c = JSON.parse(b || '[]');
+            state.consultores = c ? JSON.parse(c) : [...DEFAULT_CONSULTORES];
+            state.config = cfg ? { ...DEFAULT_CONFIG, ...JSON.parse(cfg) } : { ...DEFAULT_CONFIG };
+            state.checkpoints = cp ? { ...getDefaultCheckpoints(), ...JSON.parse(cp) } : getDefaultCheckpoints();
+          }
+        } catch (err) {
+          const seed = getSeedData();
+          state.empresas = seed.empresas;
+          state.visitas = seed.visitas;
+          state.b2c = seed.b2c;
+          state.consultores = [...DEFAULT_CONSULTORES];
+          state.config = { ...DEFAULT_CONFIG };
+          state.checkpoints = getDefaultCheckpoints();
+        }
+      }
+
+      function openModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('hidden');
+        el.classList.add('flex');
+      }
+      function closeModal(id) {
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.add('hidden');
+        el.classList.remove('flex');
+      }
+
+      // -------------------------------------------------------
+      // POPULA SELECTS DE CONSULTORES E EMPRESAS
+      // -------------------------------------------------------
+      function populateConsultantSelects() {
+        const ids = [
+          'dash-filter-consultant',
+          'emp-consultor',
+          'emp-filter-consultor',
+          'vis-consultor',
+          'vis-filter-consultor',
+          'b2c-consultor',
+          'm-emp-consultor',
+          'm-vis-consultor',
+          'm-b2c-consultor',
+          'm-cp-owner'
+        ];
+        ids.forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const prev = el.value;
+          const hasPlaceholder = id.startsWith('dash-') || id.includes('filter') || id === 'emp-consultor' || id === 'vis-consultor' || id === 'b2c-consultor';
+          const firstHTML = hasPlaceholder && el.options[0] ? el.options[0].outerHTML : '';
+          el.innerHTML = firstHTML;
+          state.consultores.forEach(name => {
+            const opt = document.createElement('option');
+            opt.value = name;
+            opt.textContent = name;
+            el.appendChild(opt);
+          });
+          if (prev) el.value = prev;
+        });
+      }
+
+      function populateVisitCompanySelect() {
+        ['vis-empresa', 'm-vis-empresa'].forEach(id => {
+          const el = document.getElementById(id);
+          if (!el) return;
+          const current = el.value;
+          el.innerHTML = id === 'vis-empresa' ? '<option value="">Selecione a empresa cadastrada...</option>' : '';
+          const sorted = [...state.empresas].sort((a, b) => a.nome.localeCompare(b.nome));
+          sorted.forEach(emp => {
+            const opt = document.createElement('option');
+            opt.value = emp.id;
+            opt.textContent = `${emp.nome} (${emp.cnpj})`;
+            el.appendChild(opt);
+          });
+          if (current) el.value = current;
+        });
+      }
+
+      function applyConfigTexts() {
+        document.getElementById('brand-title-sidebar').textContent = state.config.title;
+        document.getElementById('brand-unit-sidebar').textContent = state.config.unit;
+        document.getElementById('print-title').textContent = `${state.config.unit.toUpperCase()} — ${state.config.title.toUpperCase()}`;
+        document.getElementById('print-ref-period').textContent = state.config.period;
+        document.getElementById('dash-ref-badge').textContent = `Relatório • ${state.config.period}`;
+        document.getElementById('cfg-title').value = state.config.title;
+        document.getElementById('cfg-unit').value = state.config.unit;
+        document.getElementById('cfg-period').value = state.config.period;
+      }
+
+      // -------------------------------------------------------
+      // BADGES DE STATUS
+      // -------------------------------------------------------
+      function statusBadgeClass(status) {
+        switch (status) {
+          case 'Convertida em Cliente':
+          case 'Fechado':
+            return 'bg-emerald-100 text-emerald-800 border border-emerald-200';
+          case 'Em Negociação':
+          case 'Proposta Enviada':
+            return 'bg-uni-primary text-uni-lime';
+          case 'Demonstrou Interesse':
+          case 'Em Atendimento':
+            return 'bg-sky-100 text-sky-800 border border-sky-200';
+          case 'Sem Interesse':
+          case 'Perdido':
+            return 'bg-rose-100 text-rose-800 border border-rose-200';
+          case 'Sem Retorno':
+            return 'bg-amber-100 text-amber-800 border border-amber-200';
+          default:
+            return 'bg-gray-100 text-gray-700 border border-gray-200';
+        }
+      }
+
+      // -------------------------------------------------------
+      // BANNER DINÂMICO DE DATAS FIXAS (05, 10, 15, 20, 25, 30)
+      // -------------------------------------------------------
+      function renderMilestoneBanner() {
+        const now = new Date();
+        const day = now.getDate();
+        const milestones = [5, 10, 15, 20, 25, 30];
+        let nextDay = milestones.find(d => d >= day);
+        let monthName = now.toLocaleDateString('pt-BR', { month: 'long' });
+        if (!nextDay) {
+          nextDay = 5;
+          const nextM = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+          monthName = nextM.toLocaleDateString('pt-BR', { month: 'long' });
+        }
+        const isMajor = nextDay === 20 || nextDay === 30;
+        const icon = document.getElementById('milestone-icon');
+        const badge = document.getElementById('milestone-badge');
+        const title = document.getElementById('milestone-title');
+        const banner = document.getElementById('milestone-banner');
+
+        icon.textContent = String(nextDay).padStart(2, '0');
+        if (isMajor) {
+          banner.className = 'no-print rounded-2xl p-4 sm:p-5 border-2 border-uni-primary shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-gradient-to-r from-[#fff5f9] to-white';
+          icon.className = 'w-11 h-11 rounded-xl bg-uni-primary text-uni-lime flex items-center justify-center font-extrabold text-lg shrink-0 shadow-sm';
+          badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-uni-accent text-white';
+          badge.textContent = 'Data Principal • Consolidação';
+          title.textContent = `Próximo fechamento gerencial: Dia ${String(nextDay).padStart(2, '0')} de ${monthName}`;
+        } else {
+          banner.className = 'no-print rounded-2xl p-4 sm:p-5 border border-uni-primary/20 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-white';
+          icon.className = 'w-11 h-11 rounded-xl bg-uni-lime text-uni-primary flex items-center justify-center font-extrabold text-lg shrink-0 shadow-sm';
+          badge.className = 'text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-uni-primary/10 text-uni-primary';
+          badge.textContent = 'Acompanhamento Fixo';
+          title.textContent = `Próximo acompanhamento parcial: Dia ${String(nextDay).padStart(2, '0')} de ${monthName}`;
+        }
+      }
+
+      // -------------------------------------------------------
+      // RENDERIZAÇÃO DO DASHBOARD & RELATÓRIO GERENCIAL
+      // -------------------------------------------------------
+      function getFilteredDashboardData() {
+        const month = document.getElementById('dash-filter-month').value;
+        const consultant = document.getElementById('dash-filter-consultant').value;
+
+        const empresas = state.empresas.filter(e => {
+          const okMonth = !month || (e.dataContato && e.dataContato.startsWith(month));
+          const okCons = !consultant || e.consultor === consultant;
+          return okMonth && okCons;
+        });
+
+        const visitas = state.visitas.filter(v => {
+          const okMonth = !month || (v.data && v.data.startsWith(month));
+          const okCons = !consultant || v.consultor === consultant;
+          return okMonth && okCons;
+        });
+
+        return { empresas, visitas, month, consultant };
+      }
+
+      function renderDashboard() {
+        const { empresas, visitas, month, consultant } = getFilteredDashboardData();
+        const visitedSet = new Set(visitas.map(v => v.empresaId));
+
+        const totalCadastradas = empresas.length;
+        const totalVisitadas = empresas.filter(e => visitedSet.has(e.id)).length;
+        const naoVisitadas = Math.max(0, totalCadastradas - totalVisitadas);
+        const qtdVisitas = visitas.length;
+
+        const countStatus = s => empresas.filter(e => e.status === s).length;
+        const interesse = countStatus('Demonstrou Interesse');
+        const negociacao = countStatus('Em Negociação');
+        const convertidas = countStatus('Convertida em Cliente');
+        const semInteresse = countStatus('Sem Interesse') + countStatus('Sem Retorno');
+
+        const pctVisitadas = totalCadastradas ? Math.round((totalVisitadas / totalCadastradas) * 100) : 0;
+        const taxaConversao = totalCadastradas ? ((convertidas / totalCadastradas) * 100).toFixed(1) : '0.0';
+
+        document.getElementById('kpi-total-cadastradas').textContent = totalCadastradas;
+        document.getElementById('kpi-total-visitadas').textContent = totalVisitadas;
+        document.getElementById('kpi-pct-visitadas').textContent = `${pctVisitadas}%`;
+        document.getElementById('kpi-nao-visitadas').textContent = naoVisitadas;
+        document.getElementById('kpi-qtd-visitas').textContent = qtdVisitas;
+        document.getElementById('kpi-interesse').textContent = interesse;
+        document.getElementById('kpi-negociacao').textContent = negociacao;
+        document.getElementById('kpi-convertidas').textContent = convertidas;
+        document.getElementById('kpi-taxa-conversao').textContent = `${taxaConversao}%`;
+        document.getElementById('kpi-sem-interesse').textContent = semInteresse;
+        document.getElementById('dash-b2c-count').textContent = state.b2c.length;
+
+        // Cabeçalho de impressão
+        document.getElementById('print-date').textContent = new Date().toLocaleString('pt-BR');
+        document.getElementById('print-filter-info').textContent =
+          `${month ? `Mês: ${month}` : 'Todos os meses'} | ${consultant || 'Todos os consultores'}`;
+
+        // Funil de status
+        const funnelColors = {
+          'Novo Contato': 'bg-gray-500',
+          'Demonstrou Interesse': 'bg-sky-600',
+          'Em Negociação': 'bg-uni-primary',
+          'Convertida em Cliente': 'bg-emerald-600',
+          'Sem Interesse': 'bg-rose-600',
+          'Sem Retorno': 'bg-amber-500'
+        };
+        const funnelEl = document.getElementById('funnel-container');
+        funnelEl.innerHTML = STATUS_LIST.map(st => {
+          const count = countStatus(st);
+          const pct = totalCadastradas ? Math.round((count / totalCadastradas) * 100) : 0;
+          return `
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1">
+                <span class="text-gray-700">${st}</span>
+                <span class="text-uni-primary">${count} (${pct}%)</span>
+              </div>
+              <div class="w-full h-3 bg-uni-bg rounded-full overflow-hidden">
+                <div class="funnel-bar-fill h-full rounded-full transition-all duration-300 ${funnelColors[st]}" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        // Tabela de desempenho por colaborador
+        const tbody = document.getElementById('table-consultant-performance');
+        const listConsultores = consultant ? [consultant] : state.consultores;
+        tbody.innerHTML = listConsultores.map(name => {
+          const empC = empresas.filter(e => e.consultor === name);
+          const visC = visitas.filter(v => v.consultor === name);
+          const negC = empC.filter(e => e.status === 'Em Negociação').length;
+          const convC = empC.filter(e => e.status === 'Convertida em Cliente').length;
+          const taxa = empC.length ? `${((convC / empC.length) * 100).toFixed(0)}%` : '0%';
+          return `
+            <tr class="hover:bg-uni-bg/50 transition">
+              <td class="py-2.5 px-3 font-semibold text-uni-primary">${escapeHTML(name)}</td>
+              <td class="py-2.5 px-3 text-center font-medium">${empC.length}</td>
+              <td class="py-2.5 px-3 text-center font-medium">${visC.length}</td>
+              <td class="py-2.5 px-3 text-center font-medium">${negC}</td>
+              <td class="py-2.5 px-3 text-center font-bold text-emerald-700">${convC}</td>
+              <td class="py-2.5 px-3 text-center">
+                <span class="text-xs font-bold px-2 py-0.5 rounded-full bg-uni-bg text-uni-primary">${taxa}</span>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // -------------------------------------------------------
+      // RENDERIZAÇÃO DE EMPRESAS (CRM PJ)
+      // -------------------------------------------------------
+      function renderEmpresas() {
+        const search = document.getElementById('emp-search').value.toLowerCase().trim();
+        const statusF = document.getElementById('emp-filter-status').value;
+        const consF = document.getElementById('emp-filter-consultor').value;
+        const visitedSet = new Set(state.visitas.map(v => v.empresaId));
+
+        document.getElementById('empresas-total-header').textContent = state.empresas.length;
+        document.getElementById('badge-total-empresas').textContent = state.empresas.length;
+
+        const filtered = state.empresas.filter(e => {
+          const matchText = !search ||
+            e.nome.toLowerCase().includes(search) ||
+            e.cnpj.toLowerCase().includes(search) ||
+            e.contato.toLowerCase().includes(search);
+          const matchStatus = !statusF || e.status === statusF;
+          const matchCons = !consF || e.consultor === consF;
+          return matchText && matchStatus && matchCons;
+        });
+
+        const tbody = document.getElementById('table-empresas-body');
+        if (!filtered.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-gray-500">Nenhuma empresa encontrada com os filtros atuais.</td></tr>`;
+          return;
+        }
+
+        tbody.innerHTML = filtered.map(e => {
+          const foiVisitada = visitedSet.has(e.id);
+          return `
+            <tr class="hover:bg-uni-bg/50 transition">
+              <td class="py-3 px-4">
+                <div class="font-bold text-uni-primary">${escapeHTML(e.nome)}</div>
+                <div class="text-xs text-gray-500">${escapeHTML(e.cnpj)}</div>
+              </td>
+              <td class="py-3 px-4 text-gray-700">${escapeHTML(e.contato)}</td>
+              <td class="py-3 px-4 font-medium text-gray-800">${escapeHTML(e.consultor)}</td>
+              <td class="py-3 px-4 text-gray-600 whitespace-nowrap">${formatDateBR(e.dataContato)}</td>
+              <td class="py-3 px-4 text-center whitespace-nowrap">
+                ${foiVisitada
+                  ? '<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">✓ Visitada</span>'
+                  : '<span class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800">• Pendente</span>'
+                }
+              </td>
+              <td class="py-3 px-4 whitespace-nowrap">
+                <select data-action="inline-emp-status" data-id="${e.id}" class="text-[11px] font-bold px-2 py-1 rounded-full border-0 cursor-pointer ${statusBadgeClass(e.status)}">
+                  ${STATUS_LIST.map(st => `<option value="${st}" ${e.status === st ? 'selected' : ''} class="bg-white text-gray-800">${st}</option>`).join('')}
+                </select>
+              </td>
+              <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+                <button data-action="visit-emp" data-id="${e.id}" class="px-2.5 py-1 rounded-lg bg-uni-lime/80 hover:bg-uni-lime text-uni-primary text-xs font-bold transition" title="Registrar visita para esta empresa">
+                  + Visita
+                </button>
+                <button data-action="edit-emp" data-id="${e.id}" class="px-2.5 py-1 rounded-lg bg-uni-bg hover:bg-gray-200 text-uni-primary text-xs font-semibold transition">
+                  Editar
+                </button>
+                <button data-action="del-emp" data-id="${e.id}" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+                  Excluir
+                </button>
+              </td>
+            </tr>
+          `;
+        }).join('');
+      }
+
+      // -------------------------------------------------------
+      // RENDERIZAÇÃO DE VISITAS
+      // -------------------------------------------------------
+      function renderVisitas() {
+        document.getElementById('badge-total-visitas').textContent = state.visitas.length;
+        const search = document.getElementById('vis-search').value.toLowerCase().trim();
+        const consF = document.getElementById('vis-filter-consultor').value;
+        const sitF = document.getElementById('vis-filter-situacao').value;
+
+        const empMap = Object.fromEntries(state.empresas.map(e => [e.id, e]));
+        const filtered = [...state.visitas]
+          .sort((a, b) => (b.data || '').localeCompare(a.data || ''))
+          .filter(v => {
+            const empName = empMap[v.empresaId]?.nome || '';
+            const matchText = !search ||
+              empName.toLowerCase().includes(search) ||
+              v.pessoa.toLowerCase().includes(search) ||
+              v.resumo.toLowerCase().includes(search) ||
+              v.resultado.toLowerCase().includes(search);
+            const matchCons = !consF || v.consultor === consF;
+            const matchSit = !sitF || v.situacao === sitF;
+            return matchText && matchCons && matchSit;
+          });
+
+        const container = document.getElementById('visitas-list-container');
+        if (!filtered.length) {
+          container.innerHTML = `<div class="bg-white rounded-2xl p-8 text-center text-gray-500 border border-gray-200">Nenhuma visita registrada com os filtros selecionados.</div>`;
+          return;
+        }
+
+        container.innerHTML = filtered.map(v => {
+          const emp = empMap[v.empresaId];
+          return `
+            <div class="bg-white rounded-2xl p-5 border border-gray-200/80 shadow-sm hover:border-uni-accent/40 transition">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-gray-100">
+                <div>
+                  <h4 class="text-base font-bold text-uni-primary">${escapeHTML(emp ? emp.nome : 'Empresa removida')}</h4>
+                  <p class="text-xs text-gray-500">
+                    <strong>Data:</strong> ${formatDateBR(v.data)} •
+                    <strong>Consultor:</strong> ${escapeHTML(v.consultor)} •
+                    <strong>Contato:</strong> ${escapeHTML(v.pessoa)}
+                  </p>
+                </div>
+                <div class="flex items-center gap-2">
+                  <span class="text-[11px] font-bold px-2.5 py-1 rounded-full ${statusBadgeClass(v.situacao)}">${escapeHTML(v.situacao)}</span>
+                  <button data-action="edit-vis" data-id="${v.id}" class="text-xs font-semibold text-uni-primary bg-uni-bg hover:bg-gray-200 px-2.5 py-1 rounded-lg transition">Editar</button>
+                  <button data-action="del-vis" data-id="${v.id}" class="text-xs font-semibold text-rose-600 hover:underline px-2">Excluir</button>
+                </div>
+              </div>
+              <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-3 text-sm">
+                <div class="bg-uni-bg/60 rounded-xl p-3">
+                  <div class="text-[11px] font-bold uppercase text-uni-primary mb-1">Resumo da Conversa</div>
+                  <p class="text-gray-700 text-xs leading-relaxed">${escapeHTML(v.resumo)}</p>
+                </div>
+                <div class="bg-uni-bg/60 rounded-xl p-3">
+                  <div class="text-[11px] font-bold uppercase text-uni-primary mb-1">Resultado</div>
+                  <p class="text-gray-700 text-xs leading-relaxed">${escapeHTML(v.resultado)}</p>
+                </div>
+                <div class="bg-uni-bg/60 rounded-xl p-3">
+                  <div class="text-[11px] font-bold uppercase text-uni-primary mb-1">Próximos Passos</div>
+                  <p class="text-gray-700 text-xs leading-relaxed">${escapeHTML(v.proximos)}</p>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // -------------------------------------------------------
+      // RENDERIZAÇÃO DO CALENDÁRIO
+      // -------------------------------------------------------
+      function renderCalendar() {
+        const y = state.calYear;
+        const m = state.calMonth;
+        const monthDate = new Date(y, m, 1);
+        document.getElementById('cal-month-label').textContent =
+          monthDate.toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' });
+
+        const firstDay = monthDate.getDay();
+        const daysInMonth = new Date(y, m + 1, 0).getDate();
+        const grid = document.getElementById('calendar-grid');
+        const monthPrefix = `${y}-${String(m + 1).padStart(2, '0')}`;
+
+        const monthVisits = state.visitas.filter(v => v.data && v.data.startsWith(monthPrefix));
+        const visitsByDay = {};
+        monthVisits.forEach(v => {
+          const d = parseInt(v.data.split('-')[2], 10);
+          visitsByDay[d] = visitsByDay[d] || [];
+          visitsByDay[d].push(v);
+        });
+
+        let html = '';
+        for (let i = 0; i < firstDay; i++) {
+          html += `<div class="min-h-[82px] sm:min-h-[96px] bg-gray-50/70"></div>`;
+        }
+
+        const fixedDays = [5, 10, 15, 20, 25, 30];
+        for (let d = 1; d <= daysInMonth; d++) {
+          const isMajor = d === 20 || d === 30;
+          const isFixed = fixedDays.includes(d);
+          const dayVisits = visitsByDay[d] || [];
+          let extraClass = 'bg-white';
+          if (isMajor) extraClass = 'cal-day-major';
+          else if (isFixed) extraClass = 'cal-day-milestone';
+
+          html += `
+            <div class="min-h-[82px] sm:min-h-[96px] p-1.5 sm:p-2 flex flex-col justify-between ${extraClass}">
+              <div class="flex items-start justify-between gap-1">
+                <span class="text-xs sm:text-sm font-bold ${isMajor ? 'text-uni-primary' : 'text-gray-700'}">${String(d).padStart(2, '0')}</span>
+                ${isMajor
+                  ? '<span class="hidden sm:inline-block text-[9px] font-bold px-1.5 py-0.5 rounded bg-uni-primary text-uni-lime">Consolidação</span>'
+                  : isFixed
+                    ? '<span class="hidden sm:inline-block text-[9px] font-semibold px-1 py-0.5 rounded bg-uni-pink/40 text-uni-primary">Check</span>'
+                    : ''
+                }
+              </div>
+              <div class="space-y-1 mt-1">
+                ${dayVisits.length ? `<div class="text-[10px] font-bold px-1.5 py-0.5 rounded-full bg-uni-accent text-white text-center">${dayVisits.length} visita${dayVisits.length > 1 ? 's' : ''}</div>` : ''}
+                ${isMajor ? `<button data-action="open-consolidation" data-month="${monthPrefix}" class="w-full text-[9px] sm:text-[10px] font-bold py-0.5 rounded bg-uni-lime hover:brightness-95 text-uni-primary transition">Relatório</button>` : ''}
+              </div>
+            </div>
+          `;
+        }
+        grid.innerHTML = html;
+
+        // Lista de visitas do mês
+        const empMap = Object.fromEntries(state.empresas.map(e => [e.id, e]));
+        const listEl = document.getElementById('calendar-month-visits');
+        if (!monthVisits.length) {
+          listEl.innerHTML = '<p class="text-gray-500 text-sm">Nenhuma visita registrada neste mês.</p>';
+        } else {
+          listEl.innerHTML = [...monthVisits]
+            .sort((a, b) => a.data.localeCompare(b.data))
+            .map(v => `
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-uni-bg/70 border border-gray-200/70">
+                <div>
+                  <span class="font-bold text-uni-primary">${formatDateBR(v.data)}</span> —
+                  <span class="font-semibold">${escapeHTML(empMap[v.empresaId]?.nome || 'Empresa')}</span>
+                  <span class="text-xs text-gray-600">(${escapeHTML(v.consultor)})</span>
+                </div>
+                <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full ${statusBadgeClass(v.situacao)}">${escapeHTML(v.situacao)}</span>
+              </div>
+            `).join('');
+        }
+
+        // Checkpoints Editáveis (05, 10, 15, 20, 25, 30)
+        const cpGrid = document.getElementById('checkpoints-grid');
+        cpGrid.innerHTML = fixedDays.map(day => {
+          const cp = state.checkpoints[day] || { title: `Acompanhamento Dia ${day}`, owner: state.consultores[0] || '', goal: 0, notes: '', status: 'Pendente' };
+          const isMajor = day === 20 || day === 30;
+          const done = cp.status === 'Concluído';
+          return `
+            <div class="rounded-2xl p-4 border ${isMajor ? 'border-uni-primary bg-[#fdf6fa]' : 'border-gray-200 bg-white'} shadow-sm flex flex-col justify-between gap-3">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-1.5">
+                  <span class="text-xs font-extrabold px-2.5 py-0.5 rounded-full ${isMajor ? 'bg-uni-primary text-uni-lime' : 'bg-uni-pink/35 text-uni-primary'}">
+                    Dia ${String(day).padStart(2, '0')} ${isMajor ? '• Principal' : ''}
+                  </span>
+                  <button data-action="toggle-cp-status" data-day="${day}" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full transition ${done ? 'bg-emerald-100 text-emerald-800 border border-emerald-200' : 'bg-amber-100 text-amber-800 border border-amber-200'}">
+                    ${done ? '✓ Concluído' : '• Pendente'}
+                  </button>
+                </div>
+                <h4 class="font-bold text-sm text-uni-primary">${escapeHTML(cp.title)}</h4>
+                <p class="text-xs text-gray-600 mt-1"><strong>Responsável:</strong> ${escapeHTML(cp.owner)} • <strong>Meta:</strong> ${cp.goal}</p>
+                <p class="text-xs text-gray-500 mt-1.5 italic">${escapeHTML(cp.notes || 'Sem observações.')}</p>
+              </div>
+              <div class="flex justify-end pt-1 border-t border-gray-100">
+                <button data-action="edit-cp" data-day="${day}" class="text-xs font-bold text-uni-accent hover:underline">Editar Checkpoint</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      // -------------------------------------------------------
+      // RENDERIZAÇÃO DE LEADS B2C
+      // -------------------------------------------------------
+      function renderB2C() {
+        document.getElementById('badge-total-b2c').textContent = state.b2c.length;
+        const tbody = document.getElementById('table-b2c-body');
+        if (!state.b2c.length) {
+          tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-gray-500">Nenhum lead B2C cadastrado.</td></tr>`;
+          return;
+        }
+        tbody.innerHTML = state.b2c.map(l => `
+          <tr class="hover:bg-uni-bg/50 transition">
+            <td class="py-3 px-4">
+              <div class="font-bold text-uni-primary">${escapeHTML(l.nome)}</div>
+              <div class="text-xs text-gray-500">${escapeHTML(l.telefone)} ${l.email ? '• ' + escapeHTML(l.email) : ''}</div>
+            </td>
+            <td class="py-3 px-4 text-gray-700">${escapeHTML(l.cidade)}</td>
+            <td class="py-3 px-4">
+              <div class="font-semibold text-uni-hover">${escapeHTML(l.plano)}</div>
+              ${l.obs ? `<div class="text-[11px] text-gray-500 truncate max-w-[180px]" title="${escapeHTML(l.obs)}">${escapeHTML(l.obs)}</div>` : ''}
+            </td>
+            <td class="py-3 px-4 text-xs text-gray-600">${escapeHTML(l.origem)}</td>
+            <td class="py-3 px-4 font-medium">${escapeHTML(l.consultor)}</td>
+            <td class="py-3 px-4">
+              <select data-action="b2c-status" data-id="${l.id}" class="text-xs font-semibold px-2 py-1 rounded-lg border border-gray-300 bg-white">
+                ${B2C_STATUS_LIST.map(s => `<option value="${s}" ${l.status === s ? 'selected' : ''}>${s}</option>`).join('')}
+              </select>
+            </td>
+            <td class="py-3 px-4 text-right whitespace-nowrap space-x-1">
+              <button data-action="edit-b2c" data-id="${l.id}" class="px-2.5 py-1 rounded-lg bg-uni-bg hover:bg-gray-200 text-uni-primary text-xs font-semibold transition">Editar</button>
+              <button data-action="del-b2c" data-id="${l.id}" class="text-xs font-semibold text-rose-600 hover:underline px-1">Excluir</button>
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      // -------------------------------------------------------
+      // RENDERIZAÇÃO DE CONFIGURAÇÕES / EQUIPE
+      // -------------------------------------------------------
+      function renderConfigTeam() {
+        document.getElementById('cfg-team-count').textContent = `${state.consultores.length} membros`;
+        const list = document.getElementById('cfg-team-list');
+        list.innerHTML = state.consultores.map((name, idx) => `
+          <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-uni-bg/70 border border-gray-200/80">
+            <span class="font-semibold text-sm text-uni-primary truncate">${escapeHTML(name)}</span>
+            <div class="flex items-center gap-1 shrink-0">
+              <button data-action="rename-consultant" data-idx="${idx}" class="text-xs font-semibold text-uni-hover hover:underline px-1.5">Editar</button>
+              <button data-action="remove-consultant" data-idx="${idx}" class="text-xs font-semibold text-rose-600 hover:underline px-1.5">Remover</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      // -------------------------------------------------------
+      // ATUALIZA TODA A INTERFACE
+      // -------------------------------------------------------
+      function renderAll() {
+        applyConfigTexts();
+        populateConsultantSelects();
+        populateVisitCompanySelect();
+        renderMilestoneBanner();
+        renderDashboard();
+        renderEmpresas();
+        renderVisitas();
+        renderCalendar();
+        renderB2C();
+        renderConfigTeam();
+      }
+
+      // -------------------------------------------------------
+      // NAVEGAÇÃO POR ABAS
+      // -------------------------------------------------------
+      function switchTab(tabId) {
+        document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+        const target = document.getElementById(tabId);
+        if (target) target.classList.add('active');
+
+        document.querySelectorAll('.nav-btn').forEach(btn => {
+          const active = btn.dataset.tab === tabId;
+          btn.className = active
+            ? 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium transition bg-uni-accent text-white shadow'
+            : 'nav-btn w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl text-sm font-medium text-white/85 hover:bg-uni-hover hover:text-white transition';
+        });
+
+        // Fecha menu mobile
+        document.getElementById('sidebar').classList.add('-translate-x-full');
+        document.getElementById('sidebar-backdrop').classList.add('hidden');
+
+        if (tabId === 'tab-dashboard') renderDashboard();
+        if (tabId === 'tab-calendario') renderCalendar();
+      }
+
+      // -------------------------------------------------------
+      // EVENTOS
+      // -------------------------------------------------------
+      function bindEvents() {
+        // Menu mobile
+        document.getElementById('btn-mobile-menu').addEventListener('click', () => {
+          document.getElementById('sidebar').classList.toggle('-translate-x-full');
+          document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+        });
+        document.getElementById('sidebar-backdrop').addEventListener('click', () => {
+          document.getElementById('sidebar').classList.add('-translate-x-full');
+          document.getElementById('sidebar-backdrop').classList.add('hidden');
+        });
+
+        // Botões de aba
+        document.querySelectorAll('.nav-btn, .nav-jump').forEach(btn => {
+          btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+        });
+
+        // Máscara CNPJ
+        document.getElementById('emp-cnpj').addEventListener('input', e => {
+          e.target.value = maskCNPJ(e.target.value);
+        });
+
+        // Filtros Dashboard
+        document.getElementById('dash-filter-month').addEventListener('change', renderDashboard);
+        document.getElementById('dash-filter-consultant').addEventListener('change', renderDashboard);
+        document.getElementById('btn-dash-clear-filters').addEventListener('click', () => {
+          document.getElementById('dash-filter-month').value = '';
+          document.getElementById('dash-filter-consultant').value = '';
+          renderDashboard();
+        });
+
+        // Exportar e Imprimir Relatório
+        document.getElementById('btn-print-report').addEventListener('click', () => {
+          renderDashboard();
+          window.print();
+        });
+        document.getElementById('btn-export-csv-report').addEventListener('click', () => {
+          const { empresas, visitas } = getFilteredDashboardData();
+          const visitedSet = new Set(visitas.map(v => v.empresaId));
+          const rows = [
+            ['Empresa', 'CNPJ', 'Contato', 'Colaborador', '1º Contato', 'Visitada', 'Status'],
+            ...empresas.map(e => [
+              e.nome, e.cnpj, e.contato, e.consultor,
+              formatDateBR(e.dataContato),
+              visitedSet.has(e.id) ? 'Sim' : 'Não',
+              e.status
+            ])
+          ];
+          exportCSV(`relatorio_crm_pj_uniodonto_pb_${todayISO()}.csv`, rows);
+          showToast('Relatório CSV exportado com sucesso!');
+        });
+
+        // Salvar / Editar Empresa
+        document.getElementById('form-empresa').addEventListener('submit', e => {
+          e.preventDefault();
+          const id = document.getElementById('emp-id').value;
+          const payload = {
+            nome: document.getElementById('emp-nome').value.trim(),
+            cnpj: document.getElementById('emp-cnpj').value.trim(),
+            contato: document.getElementById('emp-contato').value.trim(),
+            consultor: document.getElementById('emp-consultor').value,
+            dataContato: document.getElementById('emp-data-contato').value,
+            status: document.getElementById('emp-status').value
+          };
+
+          // Verifica duplicidade de CNPJ
+          const dup = state.empresas.find(item => item.cnpj === payload.cnpj && item.id !== id);
+          if (dup) {
+            showToast(`CNPJ já cadastrado para "${dup.nome}".`, 'warning');
+            return;
+          }
+
+          if (id) {
+            const idx = state.empresas.findIndex(item => item.id === id);
+            if (idx !== -1) state.empresas[idx] = { ...state.empresas[idx], ...payload };
+            showToast('Empresa atualizada com sucesso!');
+          } else {
+            state.empresas.unshift({ id: uid('emp'), ...payload });
+            showToast('Empresa cadastrada no CRM PJ!');
+          }
+
+          resetEmpresaForm();
+          saveStorage();
+          renderAll();
+        });
+
+        function resetEmpresaForm() {
+          document.getElementById('form-empresa').reset();
+          document.getElementById('emp-id').value = '';
+          document.getElementById('emp-data-contato').value = todayISO();
+          document.getElementById('empresa-form-title').textContent = 'Nova Empresa Prospectada';
+          document.getElementById('btn-save-empresa').textContent = 'Cadastrar Empresa';
+        // Ações da tabela de Empresas (inline status + modal editar)
+        document.getElementById('table-empresas-body').addEventListener('change', e => {
+          if (e.target.dataset.action === 'inline-emp-status') {
+            const emp = state.empresas.find(i => i.id === e.target.dataset.id);
+            if (emp) {
+              emp.status = e.target.value;
+              saveStorage();
+              renderAll();
+              showToast(`Status de "${emp.nome}" atualizado para ${emp.status}.`);
+            }
+          }
+        });
+
+        document.getElementById('table-empresas-body').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const id = btn.dataset.id;
+          const action = btn.dataset.action;
+          const emp = state.empresas.find(item => item.id === id);
+          if (!emp) return;
+
+          if (action === 'edit-emp') {
+            document.getElementById('m-emp-id').value = emp.id;
+            document.getElementById('m-emp-nome').value = emp.nome;
+            document.getElementById('m-emp-cnpj').value = emp.cnpj;
+            document.getElementById('m-emp-contato').value = emp.contato;
+            document.getElementById('m-emp-consultor').value = emp.consultor;
+            document.getElementById('m-emp-data').value = emp.dataContato;
+            document.getElementById('m-emp-status').value = emp.status;
+            openModal('edit-empresa-modal');
+          } else if (action === 'del-emp') {
+        // Salvar Edição Empresa Modal
+        document.getElementById('m-emp-cnpj').addEventListener('input', e => {
+          e.target.value = maskCNPJ(e.target.value);
+        });
+        document.getElementById('form-edit-empresa-modal').addEventListener('submit', e => {
+          e.preventDefault();
+          const id = document.getElementById('m-emp-id').value;
+          const emp = state.empresas.find(i => i.id === id);
+          if (!emp) return;
+          emp.nome = document.getElementById('m-emp-nome').value.trim();
+          emp.cnpj = document.getElementById('m-emp-cnpj').value.trim();
+          emp.contato = document.getElementById('m-emp-contato').value.trim();
+          emp.consultor = document.getElementById('m-emp-consultor').value;
+          emp.dataContato = document.getElementById('m-emp-data').value;
+          emp.status = document.getElementById('m-emp-status').value;
+          saveStorage();
+          closeModal('edit-empresa-modal');
+          renderAll();
+          showToast('Empresa atualizada com sucesso!');
+        });
+
+        // Editar / Excluir visita
+        document.getElementById('visitas-list-container').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          if (btn.dataset.action === 'del-vis') {
+            showConfirm('Excluir Visita', 'Deseja excluir este registro de visita?', () => {
+              state.visitas = state.visitas.filter(v => v.id !== btn.dataset.id);
+              saveStorage();
+              renderAll();
+              showToast('Visita excluída.');
+            });
+          } else if (btn.dataset.action === 'edit-vis') {
+            const v = state.visitas.find(i => i.id === btn.dataset.id);
+            if (!v) return;
+            populateVisitCompanySelect();
+            document.getElementById('m-vis-id').value = v.id;
+            document.getElementById('m-vis-empresa').value = v.empresaId;
+            document.getElementById('m-vis-data').value = v.data;
+            document.getElementById('m-vis-consultor').value = v.consultor;
+            document.getElementById('m-vis-pessoa').value = v.pessoa;
+            document.getElementById('m-vis-situacao').value = v.situacao;
+            document.getElementById('m-vis-resumo').value = v.resumo;
+            document.getElementById('m-vis-resultado').value = v.resultado;
+            document.getElementById('m-vis-proximos').value = v.proximos;
+            openModal('edit-visita-modal');
+          }
+        });
+
+        document.getElementById('form-edit-visita-modal').addEventListener('submit', e => {
+          e.preventDefault();
+          const v = state.visitas.find(i => i.id === document.getElementById('m-vis-id').value);
+          if (!v) return;
+          v.empresaId = document.getElementById('m-vis-empresa').value;
+          v.data = document.getElementById('m-vis-data').value;
+          v.consultor = document.getElementById('m-vis-consultor').value;
+          v.pessoa = document.getElementById('m-vis-pessoa').value.trim();
+          v.situacao = document.getElementById('m-vis-situacao').value;
+          v.resumo = document.getElementById('m-vis-resumo').value.trim();
+          v.resultado = document.getElementById('m-vis-resultado').value.trim();
+          v.proximos = document.getElementById('m-vis-proximos').value.trim();
+          saveStorage();
+          closeModal('edit-visita-modal');
+          renderAll();
+          showToast('Visita atualizada com sucesso!');
+        });
+
+        // Ações Checkpoints do Calendário
+        document.getElementById('checkpoints-grid').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const day = Number(btn.dataset.day);
+          const cp = state.checkpoints[day];
+          if (!cp) return;
+          if (btn.dataset.action === 'toggle-cp-status') {
+            cp.status = cp.status === 'Concluído' ? 'Pendente' : 'Concluído';
+            saveStorage();
+            renderCalendar();
+            showToast(`Checkpoint Dia ${day} marcado como ${cp.status}.`);
+          } else if (btn.dataset.action === 'edit-cp') {
+            document.getElementById('m-cp-day').value = day;
+            document.getElementById('m-cp-header').textContent = `Editar Checkpoint — Dia ${String(day).padStart(2, '0')}`;
+            document.getElementById('m-cp-title').value = cp.title;
+            document.getElementById('m-cp-owner').value = cp.owner;
+            document.getElementById('m-cp-goal').value = cp.goal;
+            document.getElementById('m-cp-status').value = cp.status;
+            document.getElementById('m-cp-notes').value = cp.notes || '';
+            openModal('edit-checkpoint-modal');
+          }
+        });
+
+        document.getElementById('form-edit-checkpoint-modal').addEventListener('submit', e => {
+          e.preventDefault();
+          const day = Number(document.getElementById('m-cp-day').value);
+          state.checkpoints[day] = {
+            title: document.getElementById('m-cp-title').value.trim(),
+            owner: document.getElementById('m-cp-owner').value,
+            goal: Number(document.getElementById('m-cp-goal').value) || 0,
+            status: document.getElementById('m-cp-status').value,
+            notes: document.getElementById('m-cp-notes').value.trim()
+          };
+          saveStorage();
+          closeModal('edit-checkpoint-modal');
+          renderCalendar();
+          showToast(`Checkpoint Dia ${String(day).padStart(2, '0')} atualizado!`);
+        });
+
+        // Editar / Excluir Lead B2C
+        document.getElementById('table-b2c-body').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          if (btn.dataset.action === 'del-b2c') {
+            showConfirm('Excluir Lead B2C', 'Remover este lead da base B2C?', () => {
+              state.b2c = state.b2c.filter(l => l.id !== btn.dataset.id);
+              saveStorage();
+              renderAll();
+              showToast('Lead B2C removido.');
+            });
+          } else if (btn.dataset.action === 'edit-b2c') {
+            const l = state.b2c.find(i => i.id === btn.dataset.id);
+            if (!l) return;
+            document.getElementById('m-b2c-id').value = l.id;
+            document.getElementById('m-b2c-nome').value = l.nome;
+            document.getElementById('m-b2c-tel').value = l.telefone;
+            document.getElementById('m-b2c-email').value = l.email || '';
+            document.getElementById('m-b2c-cidade').value = l.cidade;
+            document.getElementById('m-b2c-plano').value = l.plano;
+            document.getElementById('m-b2c-origem').value = l.origem;
+            document.getElementById('m-b2c-consultor').value = l.consultor;
+            document.getElementById('m-b2c-status').value = l.status;
+            document.getElementById('m-b2c-obs').value = l.obs || '';
+            openModal('edit-b2c-modal');
+          }
+        });
+
+        document.getElementById('form-edit-b2c-modal').addEventListener('submit', e => {
+          e.preventDefault();
+          const l = state.b2c.find(i => i.id === document.getElementById('m-b2c-id').value);
+          if (!l) return;
+          l.nome = document.getElementById('m-b2c-nome').value.trim();
+          l.telefone = document.getElementById('m-b2c-tel').value.trim();
+          l.email = document.getElementById('m-b2c-email').value.trim();
+          l.cidade = document.getElementById('m-b2c-cidade').value.trim();
+          l.plano = document.getElementById('m-b2c-plano').value;
+          l.origem = document.getElementById('m-b2c-origem').value;
+          l.consultor = document.getElementById('m-b2c-consultor').value;
+          l.status = document.getElementById('m-b2c-status').value;
+          l.obs = document.getElementById('m-b2c-obs').value.trim();
+          saveStorage();
+          closeModal('edit-b2c-modal');
+          renderAll();
+          showToast('Lead B2C atualizado com sucesso!');
+        });
+
+        // Configurações: Textos
+        document.getElementById('form-config-texts').addEventListener('submit', e => {
+          e.preventDefault();
+          state.config.title = document.getElementById('cfg-title').value.trim();
+          state.config.unit = document.getElementById('cfg-unit').value.trim();
+          state.config.period = document.getElementById('cfg-period').value.trim();
+          saveStorage();
+          applyConfigTexts();
+          showToast('Textos institucionais atualizados!');
+        });
+
+        // Configurações: Adicionar / Renomear / Remover Colaborador
+        document.getElementById('form-add-consultant').addEventListener('submit', e => {
+          e.preventDefault();
+          const name = document.getElementById('cfg-new-consultant').value.trim();
+          if (!name) return;
+          if (state.consultores.includes(name)) {
+            showToast('Este colaborador já está na lista.', 'warning');
+            return;
+          }
+          state.consultores.push(name);
+          document.getElementById('cfg-new-consultant').value = '';
+          saveStorage();
+          renderAll();
+          showToast(`Colaborador "${name}" adicionado!`);
+        });
+
+        document.getElementById('cfg-team-list').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-action]');
+          if (!btn) return;
+          const idx = Number(btn.dataset.idx);
+          const oldName = state.consultores[idx];
+          if (btn.dataset.action === 'remove-consultant') {
+            showConfirm('Remover Colaborador', `Remover "${oldName}" da lista de consultores?`, () => {
+              state.consultores.splice(idx, 1);
+              saveStorage();
+              renderAll();
+              showToast('Colaborador removido.');
+            });
+          } else if (btn.dataset.action === 'rename-consultant') {
+            const newName = prompt('Novo nome do colaborador:', oldName);
+            if (newName && newName.trim() && newName.trim() !== oldName) {
+              const trimmed = newName.trim();
+              state.consultores[idx] = trimmed;
+              state.empresas.forEach(item => { if (item.consultor === oldName) item.consultor = trimmed; });
+              state.visitas.forEach(item => { if (item.consultor === oldName) item.consultor = trimmed; });
+              state.b2c.forEach(item => { if (item.consultor === oldName) item.consultor = trimmed; });
+              saveStorage();
+              renderAll();
+              showToast(`Nome atualizado para "${trimmed}".`);
+            }
+          }
+        });
+
+        // Backup JSON Exportar / Importar
+        document.getElementById('btn-export-json').addEventListener('click', () => {
+          const payload = JSON.stringify({
+            empresas: state.empresas,
+            visitas: state.visitas,
+            b2c: state.b2c,
+            consultores: state.consultores,
+            config: state.config,
+            checkpoints: state.checkpoints
+          }, null, 2);
+          const blob = new Blob([payload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `backup_crm_pj_uniodonto_pb_${todayISO()}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+          showToast('Backup JSON exportado com sucesso!');
+        });
+
+        document.getElementById('input-import-json').addEventListener('change', e => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => {
+            try {
+              const data = JSON.parse(reader.result);
+              if (Array.isArray(data.empresas)) state.empresas = data.empresas;
+              if (Array.isArray(data.visitas)) state.visitas = data.visitas;
+              if (Array.isArray(data.b2c)) state.b2c = data.b2c;
+              if (Array.isArray(data.consultores)) state.consultores = data.consultores;
+              if (data.config) state.config = { ...DEFAULT_CONFIG, ...data.config };
+              if (data.checkpoints) state.checkpoints = { ...getDefaultCheckpoints(), ...data.checkpoints };
+              saveStorage();
+              renderAll();
+              showToast('Backup JSON importado com sucesso!');
+            } catch (err) {
+              showToast('Arquivo JSON inválido.', 'error');
+            }
+          };
+          reader.readAsText(file);
+          e.target.value = '';
+        });
+
+        document.getElementById('btn-cfg-reset-demo').addEventListener('click', () => {
+          document.getElementById('btn-reset-demo').click();
+        });
+        document.getElementById('btn-cfg-clear-all').addEventListener('click', () => {
+          document.getElementById('btn-clear-all').click();
+        });
+
+        // Fechar modais via data-close-modal
+        document.querySelectorAll('[data-close-modal]').forEach(btn => {
+          btn.addEventListener('click', () => closeModal(btn.dataset.closeModal));
+        });
+
+        // Salvar Visita
+        document.getElementById('form-visita').addEventListener('submit', e => {
+          e.preventDefault();
+          const empresaId = document.getElementById('vis-empresa').value;
+          const situacao = document.getElementById('vis-situacao').value;
+          const visit = {
+            id: uid('vis'),
+            empresaId,
+            data: document.getElementById('vis-data').value,
+            consultor: document.getElementById('vis-consultor').value,
+            pessoa: document.getElementById('vis-pessoa').value.trim(),
+            resumo: document.getElementById('vis-resumo').value.trim(),
+            resultado: document.getElementById('vis-resultado').value.trim(),
+            proximos: document.getElementById('vis-proximos').value.trim(),
+            situacao
+          };
+          state.visitas.unshift(visit);
+
+          if (document.getElementById('vis-sync-status').checked) {
+            const emp = state.empresas.find(i => i.id === empresaId);
+            if (emp) emp.status = situacao;
+          }
+
+          e.target.reset();
+          document.getElementById('vis-data').value = todayISO();
+          saveStorage();
+          renderAll();
+          showToast('Visita comercial registrada com sucesso!');
+        });
+
+        // Filtros Visitas
+        document.getElementById('vis-search').addEventListener('input', renderVisitas);
+        document.getElementById('vis-filter-consultor').addEventListener('change', renderVisitas);
+        document.getElementById('vis-filter-situacao').addEventListener('change', renderVisitas);
+
+        // Excluir visita
+        document.getElementById('visitas-list-container').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-action="del-vis"]');
+          if (!btn) return;
+          showConfirm('Excluir Visita', 'Deseja excluir este registro de visita?', () => {
+            state.visitas = state.visitas.filter(v => v.id !== btn.dataset.id);
+            saveStorage();
+            renderAll();
+            showToast('Visita excluída.');
+          });
+        });
+
+        // Calendário navegação
+        document.getElementById('cal-prev').addEventListener('click', () => {
+          state.calMonth--;
+          if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+          renderCalendar();
+        });
+        document.getElementById('cal-next').addEventListener('click', () => {
+          state.calMonth++;
+          if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+          renderCalendar();
+        });
+        document.getElementById('calendar-grid').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-action="open-consolidation"]');
+          if (!btn) return;
+          document.getElementById('dash-filter-month').value = btn.dataset.month;
+          switchTab('tab-dashboard');
+          showToast(`Relatório consolidado aberto para ${btn.dataset.month}.`);
+        });
+
+        // Forms B2C
+        document.getElementById('form-b2c').addEventListener('submit', e => {
+          e.preventDefault();
+          state.b2c.unshift({
+            id: uid('b2c'),
+            nome: document.getElementById('b2c-nome').value.trim(),
+            telefone: document.getElementById('b2c-tel').value.trim(),
+            email: document.getElementById('b2c-email').value.trim(),
+            cidade: document.getElementById('b2c-cidade').value.trim(),
+            plano: document.getElementById('b2c-plano').value,
+            origem: document.getElementById('b2c-origem').value,
+            consultor: document.getElementById('b2c-consultor').value,
+            status: 'Novo Lead',
+            data: todayISO()
+          });
+          e.target.reset();
+          saveStorage();
+          renderAll();
+          showToast('Lead B2C cadastrado com sucesso!');
+        });
+
+        document.getElementById('table-b2c-body').addEventListener('change', e => {
+          if (e.target.dataset.action === 'b2c-status') {
+            const lead = state.b2c.find(l => l.id === e.target.dataset.id);
+            if (lead) {
+              lead.status = e.target.value;
+              saveStorage();
+              showToast('Status do lead B2C atualizado.');
+            }
+          }
+        });
+        document.getElementById('table-b2c-body').addEventListener('click', e => {
+          const btn = e.target.closest('button[data-action="del-b2c"]');
+          if (!btn) return;
+          showConfirm('Excluir Lead B2C', 'Remover este lead da base B2C?', () => {
+            state.b2c = state.b2c.filter(l => l.id !== btn.dataset.id);
+            saveStorage();
+            renderAll();
+            showToast('Lead B2C removido.');
+          });
+        });
+
+        document.getElementById('btn-export-b2c-csv').addEventListener('click', () => {
+          const rows = [
+            ['Nome', 'Telefone', 'E-mail', 'Cidade/Bairro', 'Plano', 'Origem', 'Consultor', 'Status', 'Data'],
+            ...state.b2c.map(l => [l.nome, l.telefone, l.email, l.cidade, l.plano, l.origem, l.consultor, l.status, formatDateBR(l.data)])
+          ];
+          exportCSV(`leads_b2c_uniodonto_pb_${todayISO()}.csv`, rows);
+          showToast('Base B2C exportada em CSV!');
+        });
+
+        // Restaurar Demo / Limpar Tudo
+        document.getElementById('btn-reset-demo').addEventListener('click', () => {
+          showConfirm('Restaurar Demonstração', 'Isso substituirá os dados atuais pelos dados fictícios iniciais da Uniodonto PB. Continuar?', () => {
+            const seed = getSeedData();
+            state.empresas = seed.empresas;
+            state.visitas = seed.visitas;
+            state.b2c = seed.b2c;
+            saveStorage();
+            renderAll();
+            showToast('Dados de demonstração restaurados!');
+          });
+        });
+
+        document.getElementById('btn-clear-all').addEventListener('click', () => {
+          showConfirm('Limpar Todos os Dados', 'Atenção: todas as empresas PJ, visitas e leads B2C serão apagados do navegador. Continuar?', () => {
+            state.empresas = [];
+            state.visitas = [];
+            state.b2c = [];
+            saveStorage();
+            renderAll();
+            showToast('Todos os dados foram limpos.', 'warning');
+          });
+        });
+
+        // Modais
+        document.getElementById('modal-cancel').addEventListener('click', hideConfirm);
+        document.getElementById('modal-confirm').addEventListener('click', () => {
+          if (typeof confirmCallback === 'function') confirmCallback();
+          hideConfirm();
+        });
+
+        const archOverlay = document.getElementById('arch-modal-overlay');
+        document.getElementById('btn-open-arch').addEventListener('click', () => {
+          archOverlay.classList.remove('hidden');
+          archOverlay.classList.add('flex');
+        });
+        const closeArch = () => {
+          archOverlay.classList.add('hidden');
+          archOverlay.classList.remove('flex');
+        };
+        document.getElementById('btn-close-arch').addEventListener('click', closeArch);
+        document.getElementById('btn-ok-arch').addEventListener('click', closeArch);
+        archOverlay.addEventListener('click', e => {
+          if (e.target === archOverlay) closeArch();
+        });
+      }
+
+      // -------------------------------------------------------
+      // INICIALIZAÇÃO
+      // -------------------------------------------------------
+      window.onload = function () {
+        loadStorage();
+        populateConsultantSelects();
+        document.getElementById('emp-data-contato').value = todayISO();
+        document.getElementById('vis-data').value = todayISO();
+        document.getElementById('dash-filter-month').value = currentMonthISO();
+        bindEvents();
+        renderAll();
+      };
+    })();
+  </script>
+</body>
+</html>
